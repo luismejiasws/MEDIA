@@ -189,7 +189,14 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))items=d}ca
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch{toast('No se pudo guardar en este navegador.')}};
 let tt;function toast(t){$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)}
 const get=id=>items.find(x=>x.id===id);
-const serieScore=i=>i.seriesScore??avg(Object.values(i.seasonScores||{}));
+// Nota de temporada: el promedio de sus capítulos calificados, salvo que la hayas puesto tú
+const autoSeason=(i,s)=>avg(Object.entries(i.epRatings||{}).filter(([k])=>k.startsWith(`T${s}_`)).map(([,v])=>v));
+const seasonScore=(i,s)=>i.seasonScores?.[s]??autoSeason(i,s);
+function allSeasons(i){
+ const keys=new Set([...Object.keys(i.seasonScores||{}),...Object.keys(i.epRatings||{}).map(k=>k.slice(1).split('_')[0])]);
+ return Object.fromEntries([...keys].sort((a,b)=>a-b).map(s=>[s,seasonScore(i,s)]).filter(([,v])=>v!=null));
+}
+const serieScore=i=>i.seriesScore??avg(Object.values(allSeasons(i)));
 
 function card(i,rank){
  const b=(a,t,c='')=>`<button class="mini ${c}" data-a="${a}">${t}</button>`;
@@ -212,7 +219,7 @@ function card(i,rank){
    if(t&&c>=t&&i.seasons?.[s+1])act=aired(i,s+1,1)?b('season',`Temporada ${s+1} ➡`,'primary'):`<span class="meta">🔒 Temporada ${s+1}: ${when(i,s+1,1)}</span>`;
    else if(c<t&&!aired(i,s,c+1))info+=`<div class="meta">🔒 El ${c+1} ${when(i,s,c+1)}</div>`;
   }
-  const n=serieScore(i),per=Object.entries(i.seasonScores||{}).map(([k,v])=>`T${k}: ${v}`);
+  const n=serieScore(i),per=Object.entries(allSeasons(i)).map(([k,v])=>`T${k}: ${v}`);
   if(n!=null||per.length)info+=`<div class="score">★ ${[n!=null?'Serie: '+n:'',...per].filter(Boolean).join(' · ')}</div>`;
   if(i.status!=='want')act+=b('rate','⭐ Calificar');
  }
@@ -221,9 +228,26 @@ function card(i,rank){
  return `<div class="card" data-id="${esc(i.id)}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body">${tags}<div class="title">${rank?rank+'. ':''}${esc(i.title)}</div>${info}</div>${strip}<div class="actions">${act}${b('info','ℹ️')}${b('edit','✏️')}${b('del','🗑️')}</div></div>`;
 }
 
+// Vistas: cada temporada terminada va aparte, igual que cada película
+function watchedSeasons(i){
+ if(i.type!=='serie'||i.status==='want')return [];
+ const cur=i.season||1,keys=Object.keys(i.seasons||{}).map(Number);
+ const all=keys.length?keys:Array.from({length:cur},(_,x)=>x+1);
+ return all.filter(s=>i.dates?.[s]?.fin||s<cur||(count(i,s)>0&&seenIn(i,s)>=count(i,s))||(i.status==='done'&&(!i.air||lastAired(i,s)>0)));
+}
+const watched=list=>list.flatMap(i=>i.type==='movie'?(i.status==='done'?[{i,date:i.seen||''}]:[]):watchedSeasons(i).map(s=>({i,s,date:i.dates?.[s]?.fin||''})))
+ // Lo último que viste arriba; lo que no tiene fecha, al final
+ .sort((a,b)=>b.date.localeCompare(a.date)||a.i.title.localeCompare(b.i.title)||(a.s||0)-(b.s||0));
+function seasonCard(i,s){
+ const n=seasonScore(i,s),d=i.dates?.[s]||{},t=count(i,s);
+ const tag={anime:'Anime',anim:'Animada',live:'Live action'}[i.subtype]||'Serie';
+ let info=`<div class="now">✅ Temporada ${s}</div>${t?`<div class="meta">${t} capítulos</div>`:''}<div class="score">${n!=null?'★ '+fmt(n):'Sin nota'}</div>`;
+ info+=`<div class="meta">📅 ${d.fin?'Terminada el '+dmy(d.fin):'Sin fecha: ponla en ⭐ Calificar'}</div>`;
+ return `<div class="card" data-id="${esc(i.id)}" data-key="${esc(i.id)}#${s}" data-s="${s}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body"><span class="tag">${tag}</span><div class="title">${esc(i.title)}</div>${info}</div><div class="actions"><button class="mini primary" data-a="rate">⭐ Calificar</button><button class="mini" data-a="info">ℹ️</button></div></div>`;
+}
 function render(){
  const c=f=>items.filter(f).length;
- $('summary').textContent=items.length?`${c(i=>i.status==='watching')} viendo · ${c(i=>i.status==='want')} por ver · ${c(i=>i.status==='done')} vistas`:'Tu cine personal';
+ $('summary').textContent=items.length?`${c(i=>i.status==='watching')} viendo · ${c(i=>i.status==='want')} por ver · ${watched(items).length} vistas`:'Tu cine personal';
  const defs=tab==='movies'||tab==='rec'?[]:[['all','Todo'],['live','Live action'],['anim','Animada'],['anime','Anime'],...(tab==='want'||tab==='done'?[['movie','Películas']]:[])];
  if(!defs.some(d=>d[0]===filter))filter='all';
  $('pills').innerHTML=defs.map(([k,l])=>`<button class="pill ${k===filter?'on':''}" data-f="${k}">${l}</button>`).join('');
@@ -231,7 +255,7 @@ function render(){
  let list=items.filter(i=>{
   if(tab==='watching'&&i.status!=='watching')return false;
   if(tab==='want'&&i.status!=='want')return false;
-  if(tab==='done'&&i.status!=='done')return false;
+  if(tab==='done'&&i.status==='want')return false;
   if(tab==='movies'&&i.type!=='movie')return false;
   if(tab==='series'&&i.type!=='serie')return false;
   if(filter!=='all'&&(filter==='movie'?i.type!=='movie':i.subtype!==filter))return false;
@@ -241,12 +265,15 @@ function render(){
  if(tab==='rec')return renderRecs();
  const nf=i=>i.type==='movie'?(i.status==='done'?i.score??0:-1):serieScore(i)??-1;
  if(tab==='movies'||tab==='series')list.sort((a,b)=>nf(b)-nf(a));
+ const seen=tab==='done'?watched(list):null;
+ if(seen)list=seen;
  if(!list.length){$('list').innerHTML='<div class="empty"><b>🎬</b>Todavía no hay nada aquí.<br>Toca <strong>＋ Agregar</strong> para empezar.</div>';return}
+ if(seen)return paint(seen.map(({i,s})=>s?[i.id+'#'+s,seasonCard(i,s)]:[i.id,card(i,0)]));
  paint(list.map((i,n)=>[i.id,card(i,tab==='movies'&&!q&&i.status==='done'&&i.score!=null?n+1:0)]));
 }
 // Las tarjetas que no cambiaron se quedan como están: así nada titila
 function paint(cards){
- const box=$('list'),old=new Map([...box.children].filter(n=>n.__html).map(n=>[n.dataset.id,n]));
+ const box=$('list'),old=new Map([...box.children].filter(n=>n.__html).map(n=>[n.dataset.key||n.dataset.id,n]));
  cards.forEach(([id,html],pos)=>{
   let node=old.get(id),center=false;
   if(!node||node.__html!==html){
@@ -298,7 +325,7 @@ $('list').onclick=e=>{
   return;
  }
  if(a==='edit')return openAdd(i);
- if(a==='rate')return openRate(i);
+ if(a==='rate')return openRate(i,+e.target.closest('.card').dataset.s);
  if(a==='del'){if(!confirm(`¿Borrar "${i.title}" y sus notas?`))return;items=items.filter(x=>x!==i)}
  if(a==='plus')i.currentEp=(+i.currentEp||0)+1;
  if(a==='minus')i.currentEp=Math.max(0,i.currentEp-1);
@@ -460,8 +487,8 @@ $('save').onclick=()=>{
 };
 
 let view=1;
-function openRate(i){
- rateId=i.id;view=i.season||1;
+function openRate(i,s){
+ rateId=i.id;view=s||i.season||1;
  drawRate();$('m-rate').classList.add('open');
  // Lo guardado antes puede no tener la lista, o traer las temporadas por año
  if(!i.seasons||!i.air||Object.keys(i.seasons).some(k=>k>1900))reload(i);
@@ -508,30 +535,37 @@ function seriesDates(i){
  return [ini?'Empezaste el '+dmy(ini):'',fin&&i.status==='done'?'La terminaste el '+dmy(fin):''].filter(Boolean).join(' · ');
 }
 const rateBox=(title,v,key,off,extra)=>`<div class="rate"><div class="head"><span>${title}</span><b>${fmt(v)}</b></div>${slider(v,key,title,off)}${extra||''}</div>`;
+// Solo la temporada elegida en el menú
+function drawSeason(){
+ const i=get(rateId),s=view,open=!i.air||lastAired(i,s)>0,auto=autoSeason(i,s),mine=i.seasonScores?.[s];
+ const n=Object.keys(i.epRatings||{}).filter(k=>k.startsWith(`T${s}_`)).length,caps=n===1?'1 capítulo':n+' capítulos';
+ const note=!open?'':mine!=null?(auto!=null?`Nota puesta por ti. El promedio de ${caps} es ${fmt(auto)}; toca ✕ para usarlo.`:'Nota puesta por ti.'):auto!=null?`Promedio automático de ${caps}. Si no estás de acuerdo, cámbialo.`:'Se calcula sola al calificar capítulos.';
+ $('r-seasons').innerHTML=rateBox(`Temporada ${s}${open?'':' 🔒'}`,seasonScore(i,s),'s'+s,!open,(note?`<div class="sub">${note}</div>`:'')+(open?`<div class="dates">${dateIn('📅 Empecé',s+'.ini',i.dates?.[s]?.ini)}${dateIn('🏁 Terminé',s+'.fin',i.dates?.[s]?.fin)}</div>`:''));
+}
 function drawRate(){
  const i=get(rateId),s=view,names=Object.fromEntries(Object.keys(i.seasons?.[s]||{}).map(e=>[e,epName(i,s,e)])),seen=seenIn(i,s);
  const n=count(i,s)||Math.max(+i.totalEp||0,seen,1);
  $('rate-h').textContent=i.title;
  $('r-series').innerHTML=rateBox('Tu nota general',i.seriesScore,'serie',false,`<div class="sub" id="r-dates">${esc(seriesDates(i))}</div>`);
  drawAvg(i);
- // Solo la temporada elegida en el menú
- const open=!i.air||lastAired(i,s)>0;
- $('r-seasons').innerHTML=rateBox(`Temporada ${s}${open?'':' 🔒'}`,i.seasonScores?.[s],'s'+s,!open,open?`<div class="dates">${dateIn('📅 Empecé',s+'.ini',i.dates?.[s]?.ini)}${dateIn('🏁 Terminé',s+'.fin',i.dates?.[s]?.fin)}</div>`:'');
+ drawSeason();
  $('r-pick').innerHTML=options(i,s);
  $('r-info').textContent=`Has visto ${seen} de ${n}. Toca ✓ en el último que viste.${long(i)?` La serie tiene ${allEps(i)} capítulos en total.`:''}`;
  $('eps').innerHTML=Array.from({length:n},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e),v=i.epRatings?.[`T${s}_${e}`];return `<div class="ep rate ${ok?'':'locked'}"><div class="head"><button class="tick ${e<=seen?'on':''}" data-tick="${e}" ${ok?'':'disabled'} aria-label="Visto hasta el ${e}">${ok?'✓':'🔒'}</button><span>${e}. ${esc(names[e]||'Capítulo')}${long(i)&&before(i,s)?' <span class="sub">(n.º '+(before(i,s)+e)+')</span>':''}${ok?'':'<br><span class="sub">'+when(i,s,e)+'</span>'}</span><b>${fmt(v)}</b></div>${slider(v,'e'+e,'Capítulo '+e,!ok)}</div>`}).join('');
 }
 function drawAvg(i){
- const a=avg(Object.values(i.seasonScores||{}));
+ const a=avg(Object.values(allSeasons(i)));
  $('r-avg').textContent=a!=null&&i.seriesScore==null?`Sin nota general se usa el promedio de temporadas: ${a}`:'Desliza el dedo sobre las estrellas. Con − y + ajustas de 0.1 en 0.1.';
 }
 // Redibuja sin perder el sitio donde ibas
 function redraw(){const box=document.querySelector('#m-rate .box'),top=box.scrollTop;drawRate();box.scrollTop=top}
 $('r-pick').onchange=()=>{view=+$('r-pick').value;drawRate()};
 const slot=k=>{const i=get(rateId);i.epRatings??={};i.seasonScores??={};return k==='serie'?[i,'seriesScore']:k[0]==='s'?[i.seasonScores,k.slice(1)]:[i.epRatings,`T${view}_${k.slice(1)}`]};
-sliders($('m-rate'),k=>{const [o,key]=slot(k);return o[key]??null},(k,v)=>{
+sliders($('m-rate'),k=>{if(k[0]==='s'&&k!=='serie')return seasonScore(get(rateId),k.slice(1));const [o,key]=slot(k);return o[key]??null},(k,v)=>{
  const [o,key]=slot(k);if(v!=null)o[key]=v;else if(k==='serie')o[key]=null;else delete o[key];
  save();render();drawAvg(get(rateId));
+ // Al calificar un capítulo (o borrar tu nota) la temporada se recalcula al momento
+ if(k!=='serie')drawSeason();
 });
 $('r-seasons').addEventListener('change',e=>{
  const key=e.target.dataset.d;if(!key)return;
