@@ -150,10 +150,10 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 <div class="sec">🏆 La serie completa</div>
 <div id="r-series"></div>
 <div class="sub" id="r-avg"></div>
-<div class="sec">📺 Cada temporada</div>
-<div id="r-seasons"></div>
-<div class="sec">🎞️ Cada capítulo</div>
-<select id="r-pick" aria-label="Temporada de los capítulos"></select>
+<div class="sec">📺 Temporada</div>
+<select id="r-pick" aria-label="Elegir temporada"></select>
+<div id="r-seasons" style="margin-top:8px"></div>
+<div class="sec">🎞️ Capítulos</div>
 <div class="sub" id="r-info" style="margin:8px 0"></div>
 <div id="eps"></div>
 <div class="sub">Las notas se guardan solas.</div>
@@ -514,9 +514,9 @@ function drawRate(){
  $('rate-h').textContent=i.title;
  $('r-series').innerHTML=rateBox('Tu nota general',i.seriesScore,'serie',false,`<div class="sub" id="r-dates">${esc(seriesDates(i))}</div>`);
  drawAvg(i);
- const keys=Object.keys(i.seasons||{}).map(Number);
- const seasons=keys.length?keys:Array.from({length:Math.max(i.season||1,...Object.keys(i.seasonScores||{}).map(Number))},(_,x)=>x+1);
- $('r-seasons').innerHTML=seasons.map(k=>{const open=!i.air||lastAired(i,k)>0;return rateBox(`Temporada ${k}${open?'':' 🔒'}`,i.seasonScores?.[k],'s'+k,!open,open?`<div class="dates">${dateIn('📅 Empecé',k+'.ini',i.dates?.[k]?.ini)}${dateIn('🏁 Terminé',k+'.fin',i.dates?.[k]?.fin)}</div>`:'')}).join('');
+ // Solo la temporada elegida en el menú
+ const open=!i.air||lastAired(i,s)>0;
+ $('r-seasons').innerHTML=rateBox(`Temporada ${s}${open?'':' 🔒'}`,i.seasonScores?.[s],'s'+s,!open,open?`<div class="dates">${dateIn('📅 Empecé',s+'.ini',i.dates?.[s]?.ini)}${dateIn('🏁 Terminé',s+'.fin',i.dates?.[s]?.fin)}</div>`:'');
  $('r-pick').innerHTML=options(i,s);
  $('r-info').textContent=`Has visto ${seen} de ${n}. Toca ✓ en el último que viste.${long(i)?` La serie tiene ${allEps(i)} capítulos en total.`:''}`;
  $('eps').innerHTML=Array.from({length:n},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e),v=i.epRatings?.[`T${s}_${e}`];return `<div class="ep rate ${ok?'':'locked'}"><div class="head"><button class="tick ${e<=seen?'on':''}" data-tick="${e}" ${ok?'':'disabled'} aria-label="Visto hasta el ${e}">${ok?'✓':'🔒'}</button><span>${e}. ${esc(names[e]||'Capítulo')}${long(i)&&before(i,s)?' <span class="sub">(n.º '+(before(i,s)+e)+')</span>':''}${ok?'':'<br><span class="sub">'+when(i,s,e)+'</span>'}</span><b>${fmt(v)}</b></div>${slider(v,'e'+e,'Capítulo '+e,!ok)}</div>`}).join('');
