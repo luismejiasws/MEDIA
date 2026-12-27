@@ -7,7 +7,7 @@
 <title>MEDIA</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3202e'/%3E%3Cpath d='M10 28h44v24H10z' fill='%231b1013'/%3E%3Cpath d='M9 17l43-9 2 10-43 9z' fill='%23fff3dc'/%3E%3Cpath d='M17 15l8 8M29 13l8 8M41 10l8 8' stroke='%231b1013' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ff3d8b%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237c3aed%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23mg%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2029h32v16a5%205%200%200%201-5%205H21a5%205%200%200%201-5-5Z%22/%3E%3Cg%20class%3D%22clap%22%3E%3Cpath%20d%3D%22M16%2029%2014.6%2022.2%2045.9%2015.6l1.4%206.8Z%22/%3E%3Cpath%20d%3D%22m23%2020.4%204.8%206.1M33%2018.3l4.8%206.1%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22m29%2035%208%204.6-8%204.6Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <style>
 :root{--fg:#fbf7ff;--mut:#c9bfdc;--a:#ff3d8b;--b:#8b5cf6;--c:#2ee6a6;--gold:#ffd166;--glass:linear-gradient(155deg,#ffffff24,#ffffff0a 45%,#ffffff05);--line:#ffffff26}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -56,11 +56,11 @@ label{display:block;font-size:.78rem;color:var(--mut);margin:11px 0 5px}
 .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .empty{text-align:center;padding:42px 18px;color:var(--mut);border-radius:26px;background:var(--glass);border:1px solid var(--line)}
 .empty b{display:block;font-size:3.2rem;}
-nav{position:fixed;bottom:12px;left:10px;right:10px;max-width:540px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:30px;background:#1b1028f7;border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff40,0 16px 36px #000a;z-index:20}
-nav i{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);border-radius:24px;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 6px 18px #ff3d8b77;transition:transform .4s cubic-bezier(.3,1.4,.4,1),opacity .2s}
+nav{position:fixed;bottom:12px;left:10px;right:10px;max-width:540px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr);padding:6px;border-radius:30px;background:#1b1028f7;border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff40,0 16px 36px #000a;z-index:20}
+nav i{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/6);border-radius:24px;background:#ffffff14;transition:transform .25s ease,opacity .2s}
 nav button{position:relative;background:none;border:0;padding:8px 0;font-size:.62rem;color:var(--mut)}
-nav button span{display:block;font-size:1.2rem;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
-nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.25)}
+nav button span{display:block;height:24px}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff}
 .modal{display:none;position:fixed;inset:0;background:#08040fb3;z-index:50;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
 .box{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#3a2352f2,#160d22fa 60%);border:1px solid var(--line);border-radius:32px 32px 0 0;padding:22px 18px 28px;box-shadow:inset 0 1px 0 #ffffff45,0 -10px 50px #8b5cf655;animation:up .38s cubic-bezier(.2,1.1,.4,1)}
@@ -102,13 +102,15 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 .credit{font-size:.68rem;color:var(--mut);text-align:center;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .cell{flex:none;display:flex;flex-direction:column;align-items:center}.cell .num{width:42px}.cell small{min-height:1.2em;margin-top:3px;font-size:.68rem;font-weight:800;color:var(--gold);white-space:nowrap}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff14;font-size:.85rem}.fact span{color:var(--mut);flex:none}.fact b{text-align:right;font-weight:600}
+#brand,header .logo{cursor:pointer}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#b3202e"/><path d="M10 28h44v24H10z" fill="#1b1013"/><g class="clap"><path d="M9 17l43-9 2 10-43 9z" fill="#fff3dc"/><path d="M17 15l8 8M29 13l8 8M41 10l8 8" stroke="#1b1013" stroke-width="5"/></g></svg>
-<div class="grow"><h1>MEDIA</h1><div class="sub" id="summary"></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3d8b"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" rx="17" fill="url(#mg)"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 29h32v16a5 5 0 0 1-5 5H21a5 5 0 0 1-5-5Z"/><g class="clap"><path d="M16 29 14.6 22.2 45.9 15.6l1.4 6.8Z"/><path d="m23 20.4 4.8 6.1M33 18.3l4.8 6.1"/></g></g><path d="m29 35 8 4.6-8 4.6Z" fill="#fff"/></svg>
+<div class="grow"><h1 id="brand" role="button" tabindex="0" aria-label="Ir al inicio">MEDIA</h1><div class="sub" id="summary"></div></div>
 <button class="btn" id="tools" aria-label="Herramientas">⚙️</button>
 </header>
 <button class="btn primary" id="add" style="width:100%">＋ Agregar serie o película</button>
@@ -120,11 +122,12 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 </div>
 <div id="toast" role="status"></div>
 <nav id="nav"><i id="ind"></i>
-<button data-t="want"><span>🍿</span>Por ver</button>
-<button data-t="watching" class="on"><span>▶️</span>Viendo</button>
-<button data-t="series"><span>📺</span>Series</button>
-<button data-t="movies"><span>🎬</span>Películas</button>
-<button data-t="done"><span>✅</span>Vistas</button>
+<button data-t="home" class="on"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4Z"/></svg></span>Inicio</button>
+<button data-t="want"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 11h13L16.8 21H7.2ZM10 11l.6 10M14 11l-.6 10M6.5 11C3.8 9.8 4.8 6.2 7.8 6.8 7.6 3.6 11.4 2.4 12.8 5c2.2-2.2 5.4-.6 4.4 2.2 3-.4 3.4 2.8.3 3.8"/></svg></span>Por ver</button>
+<button data-t="watching"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m10 8.5 6 3.5-6 3.5Z"/></svg></span>Viendo</button>
+<button data-t="series"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="m8 3 4 4 4-4"/></svg></span>Series</button>
+<button data-t="movies"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4ZM4 10 3.2 6.2 18.8 3l.8 3.8ZM8 5.3l2.5 3.2M13 4.3l2.5 3.2"/></svg></span>Películas</button>
+<button data-t="done"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.3 2.8 2.8L16 9.5"/></svg></span>Vistas</button>
 </nav>
 
 <div class="modal" id="m-add"><div class="box">
@@ -184,7 +187,7 @@ const nota=v=>v===''||v==null||isNaN(v)?null:Math.min(10,Math.max(1,+v));
 const avg=a=>a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):null;
 const img=u=>/^https:\/\/(static\.tvmaze\.com|image\.tmdb\.org|upload\.wikimedia\.org)\//.test(u||'')?u:'';
 const poster=(u,type)=>img(u)?`<img class="poster" src="${esc(u)}" alt="" loading="lazy">`:`<div class="poster">${type==='movie'?'🎬':'📺'}</div>`;
-let items=[],tab='watching',filter='all',kind='serie',editId=null,found=null,rateId=null;
+let items=[],tab='home',filter='all',kind='serie',editId=null,found=null,rateId=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))items=d}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch{toast('No se pudo guardar en este navegador.')}};
 let tt;function toast(t){$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)}
@@ -241,14 +244,14 @@ const watched=list=>list.flatMap(i=>i.type==='movie'?(i.status==='done'?[{i,date
 function seasonCard(i,s){
  const n=seasonScore(i,s),d=i.dates?.[s]||{},t=count(i,s);
  const tag={anime:'Anime',anim:'Animada',live:'Live action'}[i.subtype]||'Serie';
- let info=`<div class="now">✅ Temporada ${s}</div>${t?`<div class="meta">${t} capítulos</div>`:''}<div class="score">${n!=null?'★ '+fmt(n):'Sin nota'}</div>`;
+ let info=`<div class="now">✅ Temporada ${s}${seasonYear(i,s)?' · '+seasonYear(i,s):''}</div>${t?`<div class="meta">${t} capítulos</div>`:''}<div class="score">${n!=null?'★ '+fmt(n):'Sin nota'}</div>`;
  info+=`<div class="meta">📅 ${d.fin?'Terminada el '+dmy(d.fin):'Sin fecha: ponla en ⭐ Calificar'}</div>`;
  return `<div class="card" data-id="${esc(i.id)}" data-key="${esc(i.id)}#${s}" data-s="${s}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body"><span class="tag">${tag}</span><div class="title">${esc(i.title)}</div>${info}</div><div class="actions"><button class="mini primary" data-a="rate">⭐ Calificar</button><button class="mini" data-a="info">ℹ️</button></div></div>`;
 }
 function render(){
  const c=f=>items.filter(f).length;
  $('summary').textContent=items.length?`${c(i=>i.status==='watching')} viendo · ${c(i=>i.status==='want')} por ver · ${watched(items).length} vistas`:'Tu cine personal';
- const defs=tab==='movies'||tab==='rec'?[]:[['all','Todo'],['live','Live action'],['anim','Animada'],['anime','Anime'],...(tab==='want'||tab==='done'?[['movie','Películas']]:[])];
+ const defs=tab==='movies'||tab==='home'?[]:[['all','Todo'],['live','Live action'],['anim','Animada'],['anime','Anime'],...(tab==='want'||tab==='done'?[['movie','Películas']]:[])];
  if(!defs.some(d=>d[0]===filter))filter='all';
  $('pills').innerHTML=defs.map(([k,l])=>`<button class="pill ${k===filter?'on':''}" data-f="${k}">${l}</button>`).join('');
  const q=plain($('q').value.trim());
@@ -261,8 +264,9 @@ function render(){
   if(filter!=='all'&&(filter==='movie'?i.type!=='movie':i.subtype!==filter))return false;
   return !q||plain(i.title).includes(q)||plain(i.code).includes(q);
  });
- $('q').hidden=tab==='rec';
- if(tab==='rec')return renderRecs();
+ $('q').hidden=tab==='home';
+ $('rec').style.display=tab==='home'?'':'none';
+ if(tab==='home')return renderRecs();
  const nf=i=>i.type==='movie'?(i.status==='done'?i.score??0:-1):serieScore(i)??-1;
  if(tab==='movies'||tab==='series')list.sort((a,b)=>nf(b)-nf(a));
  const seen=tab==='done'?watched(list):null;
@@ -309,7 +313,7 @@ document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target
 document.addEventListener('touchend',e=>{
  if(!touch)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y,quick=Date.now()-touch.t<700;touch=null;
  if(!quick||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
- const tabs=[...document.querySelectorAll('#nav button')].map(b=>b.dataset.t),n=tabs.indexOf(tab),next=tabs[n+(dx<0?1:-1)];
+ const tabs=[...document.querySelectorAll('#nav button')].map(b=>b.dataset.t),n=tabs.indexOf(tab),next=tabs[(n+(dx<0?1:-1)+tabs.length)%tabs.length];
  if(n>=0&&next)go(next,dx<0?'from-r':'from-l');
 },{passive:true});
 
@@ -391,10 +395,12 @@ const count=(data,n)=>Object.keys(data?.seasons?.[n]||{}).length;
 const before=(d,s)=>Object.keys(d?.seasons||{}).filter(k=>+k<s).reduce((t,k)=>t+count(d,k),0);
 const allEps=d=>before(d,Infinity);
 const long=d=>Object.keys(d?.seasons||{}).length>1&&(allEps(d)>=100||Object.keys(d?.years||{}).length>0);
+// Año en que salió cada temporada, según la fecha de sus capítulos
+const seasonYear=(d,s)=>{const y=Object.values(d?.air?.[s]||{}).filter(Boolean).map(t=>String(t).slice(0,4)).sort()[0];return y||(d?.years?.[s]?String(d.years[s]):'')};
 function options(data,sel){
  const keys=Object.keys(data?.seasons||{}).map(Number);
  const list=keys.length?keys:Array.from({length:sel>1?sel+1:2},(_,x)=>x+1);
- return list.map(n=>`<option value="${n}" ${n===sel?'selected':''}>Temporada ${n}${data?.years?.[n]?' ('+data.years[n]+')':''}${count(data,n)?' · '+count(data,n)+' episodios':''}${long(data)?' · del '+(before(data,n)+1)+' al '+(before(data,n)+count(data,n)):''}</option>`).join('');
+ return list.map(n=>`<option value="${n}" ${n===sel?'selected':''}>Temporada ${n}${seasonYear(data,n)?' ('+seasonYear(data,n)+')':''}${count(data,n)?' · '+count(data,n)+' episodios':''}${long(data)?' · del '+(before(data,n)+1)+' al '+(before(data,n)+count(data,n)):''}</option>`).join('');
 }
 // Guarda cuánto vas en cada temporada
 function goSeason(i,n,seen){
@@ -422,9 +428,10 @@ $('search').onclick=async()=>{
  }catch{$('results').innerHTML='<div class="meta">No se pudo buscar. Revisa tu internet o la clave.</div>'}
 };
 // Películas sin clave: se busca en Wikipedia en español y el póster sale de la versión en inglés
-async function wikiMovies(q){
+const wikiMovies=q=>filmSearch(q+' película');
+async function filmSearch(q){
  const api=(lang,o)=>json(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',origin:'*',...o}));
- const found=await api('es',{generator:'search',gsrsearch:q+' película',gsrlimit:'15',prop:'langlinks|description',lllang:'en',lllimit:'max'});
+ const found=await api('es',{generator:'search',gsrsearch:q,gsrlimit:'15',prop:'langlinks|description',lllang:'en',lllimit:'max'});
  const esFilm=Object.values(found.query?.pages||{}).sort((a,b)=>a.index-b.index)
   .filter(p=>/^(película|filme|largometraje)/i.test(p.description||'')||/\(película/i.test(p.title));
  const en=esFilm.map(p=>p.langlinks?.[0]?.['*']).filter(Boolean);
@@ -433,7 +440,7 @@ async function wikiMovies(q){
   const d=await api('en',{titles:en.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'342',pilicense:'any',pilimit:'50'});
   for(const p of Object.values(d.query?.pages||{}))posters[p.title]=p.thumbnail?.source||'';
  }catch{}
- return esFilm.map(p=>({title:p.title.replace(/\s*\([^)]*(película|filme)[^)]*\)$/i,''),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
+ return esFilm.map(p=>({page:p.title,title:p.title.replace(/\s*\([^)]*(película|filme)[^)]*\)$/i,''),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
 }
 let loading=false;
 async function choose(r){
@@ -689,14 +696,27 @@ addEventListener('online',spanish);
 
 let infoId=null;
 function drawInfo(i){
- const seasons=Object.keys(i.seasons||{}).length,eps=Object.keys(i.seasons||{}).reduce((t,n)=>t+count(i,n),0);
- const facts=[i.year,i.network,STATE[i.status2]||i.status2,i.rating?'★ '+i.rating+' en TVMaze':'',seasons?`${seasons} temporada(s) · ${eps} episodios`:''].filter(Boolean);
- $('info-body').innerHTML=`<div class="hero">${poster(i.poster,i.type)}<div><h3>${esc(i.title)}</h3>${facts.map(f=>`<div class="meta">${esc(f)}</div>`).join('')}</div></div>
- <div style="margin-top:12px">${(i.genres||[]).map(g=>`<span class="tag">${esc(GEN[g]||g)}</span>`).join('')}</div>
+ const keys=Object.keys(i.seasons||{}).map(Number),eps=keys.reduce((t,n)=>t+count(i,n),0);
+ const years=keys.map(n=>seasonYear(i,n)).filter(Boolean).sort();
+ const span=years.length&&years.at(-1)!==years[0]?years[0]+' a '+years.at(-1):years[0]||i.year;
+ const rows=[['Año',span||i.year],['Canal',i.network],['Estado',STATE[i.status2]||i.status2],['Géneros',(i.genres||[]).map(g=>GEN[g]||g).join(', ')],['Nota en TVMaze',i.rating?'★ '+i.rating:''],['Total',keys.length?`${keys.length} temporada(s) · ${eps} capítulos`:'']].filter(r=>r[1]);
+ const row=([k,v])=>`<div class="fact"><span>${k}</span><b>${esc(v)}</b></div>`;
+ $('info-body').innerHTML=`<div class="hero">${poster(i.poster,i.type)}<div><h3>${esc(i.title)}</h3></div></div>
+ <div class="sec">Ficha técnica</div>${rows.map(row).join('')||'<div class="sub">Sin datos todavía.</div>'}
+ ${keys.length?'<div class="sec">Temporadas</div>'+keys.map(n=>row(['Temporada '+n,[seasonYear(i,n)||'sin fecha',count(i,n)+' capítulos'].join(' · ')])).join(''):''}
  <p class="syn">${esc(i.summary||'Buscando el resumen...')}</p>${i.from?`<div class="sub">Resumen: ${esc(i.from)}</div>`:''}`;
 }
+// Completa los datos que falten de una serie
+async function fillFacts(i){
+ if(i.type!=='serie'||!i.tvmazeId||(i.network&&i.genres&&i.year))return;
+ try{
+  const x=await json('https://api.tvmaze.com/shows/'+i.tvmazeId);
+  Object.assign(i,{year:i.year||(x.premiered||'').slice(0,4),network:x.network?.name||x.webChannel?.name||i.network||'',status2:x.status||i.status2,rating:x.rating?.average||i.rating,genres:x.genres||i.genres||[]});
+  save();if(infoId===i.id)drawInfo(i);
+ }catch{}
+}
 async function openInfo(i){
- infoId=i.id;$('info-eps').hidden=i.type!=='serie';drawInfo(i);$('m-info').classList.add('open');
+ infoId=i.id;$('info-eps').hidden=i.type!=='serie';drawInfo(i);$('m-info').classList.add('open');fillFacts(i);
  if(i.summary)return;
  let r=await synopsis(i.type,i.title,i.tmdbId);
  if(!r&&i.tvmazeId)try{const t=noTags((await json('https://api.tvmaze.com/shows/'+i.tvmazeId)).summary);if(t)r={summary:await translate(t),from:'TVMaze (traducido)'}}catch{}
@@ -722,24 +742,23 @@ const RKEY='media_recs';
 let recs=[],recMsg='';
 try{recs=JSON.parse(localStorage.getItem(RKEY))||[]}catch{}
 const tmdb=(path,extra='')=>json(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent((localStorage.getItem(TKEY)||'').trim())}&language=es-MX${extra}`);
-const mine=r=>items.some(i=>i.type===r.type&&(i.tmdbId===r.tmdbId||[r.title,r.original].some(t=>plain(t)===plain(i.title))));
+const mine=r=>items.some(i=>i.type===r.type&&((r.tmdbId&&i.tmdbId===r.tmdbId)||(r.tvmazeId&&i.tvmazeId===r.tvmazeId)||[r.title,r.original].some(t=>plain(t)===plain(i.title))));
 
 function renderRecs(){
  const list=recs.map((r,n)=>({r,n})).filter(x=>!mine(x.r));
  $('list').innerHTML=(recMsg?`<div class="empty"><b>✨</b>${esc(recMsg)}</div>`:'')+
-  list.map(({r,n})=>`<div class="card">${poster(r.poster,r.type)}<div class="body"><span class="tag">${r.type==='movie'?'Película':'Serie'}</span><div class="title">${esc(r.title)}</div><div class="meta">${esc(r.year)} · Porque viste ${esc(r.why)}<br>${esc(r.overview.slice(0,130))}${r.overview.length>130?'…':''}</div><div class="actions"><button class="mini primary" data-a="addrec" data-n="${n}">＋ Por ver</button></div></div></div>`).join('')+
-  '<button class="btn" data-a="refresh" style="width:100%">🔄 Buscar recomendaciones nuevas</button>';
+  list.map(({r,n})=>`<div class="card">${poster(r.poster,r.type)}<div class="body"><span class="tag">${r.type==='movie'?'Película':'Serie'}</span><div class="title">${esc(r.title)}</div><div class="meta">${esc(r.year)} · Porque viste ${esc(r.why)}<br>${esc(r.overview.slice(0,130))}${r.overview.length>130?'…':''}</div><div class="actions"><button class="mini primary" data-a="addrec" data-n="${n}">＋ Por ver</button></div></div></div>`).join('');
 }
 
 let busy=false;
 async function recommend(){
  if(busy)return;
- if(!(localStorage.getItem(TKEY)||'').trim()){recMsg='Para recomendarte necesito la clave gratuita de TMDB. Pégala en ⚙️.';return render()}
  // Se parte de lo mejor puntuado; lo que tiene menos de 6 no cuenta
  const score=i=>i.type==='movie'?i.score:serieScore(i);
  const seeds=items.filter(i=>i.status!=='want'&&(score(i)??7)>=6).sort((a,b)=>(score(b)??7)-(score(a)??7)).slice(0,8);
  if(!seeds.length){recMsg='Agrega algo que estés viendo o que ya viste, y ponle nota.';return render()}
  busy=true;recMsg='Mirando lo que te gusta...';render();
+ if(!(localStorage.getItem(TKEY)||'').trim())return freeRecs(seeds,score);
  const all=new Map();let fails=0;
  await Promise.all(seeds.map(async seed=>{
   try{
@@ -761,6 +780,83 @@ async function recommend(){
  render();
 }
 
+// ---- Recomendaciones sin clave: series y anime de TVMaze, películas de Wikipedia ----
+const CKEY='media_catalog';
+async function moreCatalog(){
+ const saved=store(CKEY,{pages:[],shows:[]});
+ const rest=Array.from({length:330},(_,n)=>n).filter(n=>!saved.pages.includes(n)).sort(()=>Math.random()-.5);
+ const pages=[...(saved.pages.length?[]:[0,1]),...rest].slice(0,saved.shows.length?3:6);
+ let ok=0;
+ await Promise.all([...new Set(pages)].map(async n=>{
+  try{
+   for(const x of await json('https://api.tvmaze.com/shows?page='+n)){
+    // Solo series conocidas y con póster
+    if(x.weight<85||!x.image||!x.genres?.length||saved.shows.some(s=>s.id===x.id))continue;
+    saved.shows.push({id:x.id,title:x.name,genres:[...x.genres,...(x.type==='Animation'?['Animation']:[])],rating:x.rating?.average||0,weight:x.weight,year:(x.premiered||'').slice(0,4),poster:x.image.medium,overview:noTags(x.summary).slice(0,200)});
+   }
+   saved.pages.push(n);ok++;
+  }catch{}
+ }));
+ saved.shows=saved.shows.slice(-900);
+ try{localStorage.setItem(CKEY,JSON.stringify(saved))}catch{}
+ return {shows:saved.shows,ok};
+}
+function store(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
+async function genresOf(i){
+ if(i.genres)return i.genres;
+ const x=i.tvmazeId?await json('https://api.tvmaze.com/shows/'+i.tvmazeId):(await json('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(i.title)))[0]?.show;
+ if(!x)return [];
+ i.genres=[...(x.genres||[]),...(x.type==='Animation'?['Animation']:[])];return i.genres;
+}
+async function freeSeries(seeds,score){
+ const liked=[];
+ await Promise.all(seeds.filter(i=>i.type==='serie').map(async i=>{try{liked.push({title:i.title,genres:await genresOf(i),points:score(i)??7})}catch{}}));
+ save();
+ if(!liked.length)return [];
+ const want={};
+ for(const l of liked)for(const g of l.genres)want[g]=(want[g]||0)+l.points;
+ const top=Math.max(1,...Object.values(want));
+ const {shows,ok}=await moreCatalog();
+ if(!ok&&!shows.length)throw new Error('sin conexión');
+ return shows.map(x=>{
+  const match=x.genres.reduce((t,g)=>t+(want[g]||0)/top,0)/Math.sqrt(x.genres.length);
+  const why=[...liked].sort((a,b)=>b.genres.filter(g=>x.genres.includes(g)).length-a.genres.filter(g=>x.genres.includes(g)).length)[0];
+  // Un poco de azar para que no salgan siempre las mismas
+  return {type:'serie',tvmazeId:x.id,title:x.title,original:x.title,year:x.year,poster:x.poster,overview:x.overview,why:why.title,match,points:match*(x.rating||6)/10+x.weight/1000+Math.random()*.25,
+   sub:x.genres.includes('Anime')?'anime':x.genres.includes('Animation')?'anim':'live'};
+ }).filter(r=>r.match>0&&!mine(r)).sort((a,b)=>b.points-a.points).slice(0,14);
+}
+async function freeMovies(seeds){
+ const out=[];
+ for(const seed of seeds.filter(i=>i.type==='movie').slice(0,3)){
+  try{
+   const base=(await filmSearch(seed.title+' película'))[0];if(!base)continue;
+   for(const m of (await filmSearch('morelike:'+base.page)).slice(0,6)){
+    const r={type:'movie',title:m.title,original:m.title,year:m.year,poster:m.poster,overview:'',why:seed.title,sub:'live'};
+    if(!mine(r)&&!out.some(o=>o.title===r.title)&&out.filter(o=>o.why===seed.title).length<3)out.push(r);
+   }
+  }catch{}
+ }
+ return out;
+}
+async function freeRecs(seeds,score){
+ let series=[],films=[],failed=false;
+ try{series=await freeSeries(seeds,score)}catch{failed=true}
+ films=await freeMovies(seeds);
+ busy=false;
+ if(!series.length&&!films.length){recMsg=failed||navigator.onLine===false?'No se pudo conectar. Revisa tu internet e intenta otra vez.':'Todavía no encontré nada. Agrega más cosas que te gusten.';return render()}
+ // Se van alternando series y películas
+ recs=[];for(let n=0;n<Math.max(series.length,films.length*3);n++){if(series[n])recs.push(series[n]);if(n%3===2&&films[(n-2)/3])recs.push(films[(n-2)/3])}
+ recMsg='';keepRecs();render();
+ // Los resúmenes llegan en inglés: se traducen poco a poco
+ const now=recs;
+ for(const r of now.filter(r=>r.type==='serie'&&r.overview).slice(0,10)){
+  try{r.overview=await translate(r.overview)}catch{break}
+  if(now!==recs)return;keepRecs();if(tab==='home')render();
+ }
+}
+const keepRecs=()=>{try{localStorage.setItem(RKEY,JSON.stringify(recs))}catch{}};
+
 async function addRec(n,btn){
  const r=recs[n];if(!r||mine(r))return;
  btn.disabled=true;
@@ -769,9 +865,9 @@ async function addRec(n,btn){
  else{
   Object.assign(it,{subtype:r.sub,code:'',season:1,currentEp:0,totalEp:null,seasonScores:{},epRatings:{}});
   try{
-   const en=(await tmdb(`tv/${r.tmdbId}`,'').catch(()=>null))?.name;
-   let show;
-   for(const name of [r.original,en,r.title]){
+   const en=r.tmdbId?(await tmdb(`tv/${r.tmdbId}`,'').catch(()=>null))?.name:null;
+   let show=r.tvmazeId?{id:r.tvmazeId}:null;
+   for(const name of show?[]:[r.original,en,r.title]){
     if(!name)continue;
     show=(await json('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(name)))[0]?.show;
     if(show&&(!r.year||(show.premiered||'').startsWith(r.year)))break;
@@ -785,7 +881,9 @@ async function addRec(n,btn){
  }
  items=[it,...items];save();render();toast('Agregada a "Por ver" 🍿');
 }
-$('rec').onclick=()=>{tab='rec';mark();recMsg='';render();if(!recs.length)recommend()};
+$('rec').onclick=()=>recommend();
+// La primera vez se buscan solas al abrir el inicio
+if(!recs.length&&items.length&&navigator.onLine!==false)recommend();
 
 function mark(){
  setTimeout(spanish,0);
@@ -794,6 +892,9 @@ function mark(){
  const n=bs.findIndex(b=>b.dataset.t===tab);
  $('ind').style.opacity=n<0?0:1;if(n>=0)$('ind').style.transform=`translateX(${n*100}%)`;
 }
+const goHome=()=>{$('q').value='';if(tab==='home')scrollTo({top:0,behavior:'smooth'});else go('home','enter')};
+$('brand').onclick=goHome;document.querySelector('header .logo').onclick=goHome;
+$('brand').onkeydown=e=>{if(e.key==='Enter')goHome()};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t,'enter')};
 $('pills').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}};
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(render,180)};
