@@ -236,7 +236,7 @@ function watchedSeasons(i){
  const keys=new Set([...Object.keys(i.seasons||{}),...Object.keys(i.dates||{}),...Object.keys(i.seasonScores||{})].map(Number));
  return [...keys].sort((a,b)=>a-b).filter(s=>i.dates?.[s]?.fin||i.seasonScores?.[s]!=null||(count(i,s)>0&&Array.from({length:count(i,s)},(_,e)=>i.epRatings?.[`T${s}_${e+1}`]).every(v=>v!=null)));
 }
-const watched=list=>list.flatMap(i=>i.type==='movie'?(i.status==='done'?[{i,date:i.seen||''}]:[]):watchedSeasons(i).map(s=>({i,s,date:i.dates?.[s]?.fin||''})))
+const watched=list=>list.flatMap(i=>{if(i.type==='movie')return i.status==='done'?[{i,date:i.seen||''}]:[];const l=watchedSeasons(i);return l.length?l.map(s=>({i,s,date:i.dates?.[s]?.fin||''})):i.status==='done'?[{i,date:''}]:[]})
  // Lo último que viste arriba; lo que no tiene fecha, al final
  .sort((a,b)=>b.date.localeCompare(a.date)||a.i.title.localeCompare(b.i.title)||(a.s||0)-(b.s||0));
 function seasonCard(i,s){
@@ -257,8 +257,8 @@ function render(){
   if(tab==='watching'&&i.status!=='watching')return false;
   if(tab==='want'&&i.status!=='want')return false;
   if(tab==='done'&&i.status==='want')return false;
-  if(tab==='movies'&&i.type!=='movie')return false;
-  if(tab==='series'&&i.type!=='serie')return false;
+  if(tab==='movies'&&(i.type!=='movie'||i.status!=='done'))return false;
+  if(tab==='series'&&(i.type!=='serie'||i.status!=='done'))return false;
   if(filter!=='all'&&(filter==='movie'?i.type!=='movie':i.subtype!==filter))return false;
   return !q||plain(i.title).includes(q)||plain(i.code).includes(q);
  });
@@ -338,9 +338,9 @@ $('list').onclick=e=>{
  if(a==='plus')i.currentEp=(+i.currentEp||0)+1;
  if(a==='minus')i.currentEp=Math.max(0,i.currentEp-1);
  if(a==='start'){i.status='watching';i.last=Date.now();toast('Pasó a "Viendo"')}
- if(a==='finish'){i.status='done';((i.dates??={})[i.season||1]??={}).fin??=today();toast('Pasó a "Vistas"')}
+ if(a==='finish'){i.status='done';((i.dates??={})[i.season||1]??={}).fin??=today();toast('Pasó a "Series" y "Vistas"')}
  if(a==='seen'){i.status='done';i.seen??=today();if(!i.seen)i.seen=today();save();render();openAdd(i);return toast('Ponle tu nota')}
- if(a==='season'){const n=(i.season||1)+1;if(i.seasons&&!i.seasons[n]){i.status='done';toast('No hay más temporadas. Pasó a "Vistas"')}else{goSeason(i,n);i.last=Date.now()}}
+ if(a==='season'){const n=(i.season||1)+1;if(i.seasons&&!i.seasons[n]){i.status='done';toast('No hay más temporadas. Pasó a "Series" y "Vistas"')}else{goSeason(i,n);i.last=Date.now()}}
  save();render();
 };
 
@@ -355,7 +355,7 @@ function setKind(k){
 function openAdd(i){
  editId=i?.id||null;found=null;loading=false;$('results').innerHTML='';$('add-h').textContent=i?'Editar':'Agregar';
  setKind(i?i.type:tab==='movies'?'movie':'serie');
- $('f-status').value=i?i.status:tab==='want'?'want':tab==='done'||tab==='movies'?'done':kind==='serie'?'watching':'want';
+ $('f-status').value=i?i.status:tab==='want'?'want':tab==='done'||tab==='movies'||tab==='series'?'done':kind==='serie'?'watching':'want';
  const v={title:i?.title,code:i?.code,sub:i?.subtype||'anime',season:i?.season||1,ep:i?.currentEp??0,total:i?.totalEp,score:i?.score,seen:i?.seen};
  $('f-season').innerHTML=options(i,+v.season);
  for(const k in v)$('f-'+k).value=v[k]??'';
@@ -392,7 +392,7 @@ function mark_ep(i,s,e){
  const d=((i.dates??={})[s]??={}),now=today();
  if(i.currentEp>0)d.ini??=now;else if(d.ini===now)delete d.ini;
  if(count(i,s)&&i.currentEp===count(i,s))d.fin??=now;else if(d.fin===now)delete d.fin;
- if(i.status2==='Ended'&&s===Object.keys(i.seasons||{}).length&&i.currentEp===count(i,s)){i.status='done';toast('¡Serie terminada! Pasó a "Vistas" 🎉')}
+ if(i.status2==='Ended'&&s===Object.keys(i.seasons||{}).length&&i.currentEp===count(i,s)){i.status='done';toast('¡Serie terminada! Pasó a "Series" y "Vistas" 🎉')}
  return true;
 }
 const count=(data,n)=>Object.keys(data?.seasons?.[n]||{}).length;
@@ -534,7 +534,7 @@ $('save').onclick=()=>{
  if(!old&&r.status==='watching')r.last=Date.now();
  items=old?items.map(x=>x===old?r:x):[r,...items];
  save();$('m-add').classList.remove('open');
- tab=r.status==='done'&&r.type==='movie'?'movies':r.status;mark();render();toast('Guardado 🎬');
+ tab=r.status!=='done'?r.status:tab==='done'?'done':r.type==='movie'?'movies':'series';mark();render();toast('Guardado 🎬');
 };
 
 let view=1;
@@ -1004,6 +1004,7 @@ $('rec').onclick=()=>recommend();
 if(!recs.length&&items.length&&navigator.onLine!==false)recommend();else trRecs();
 
 function mark(){
+ try{sessionStorage.setItem('media_tab',tab)}catch{}
  setTimeout(spanish,0);
  const bs=[...document.querySelectorAll('#nav button')];
  bs.forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -1024,6 +1025,8 @@ new MutationObserver(()=>{
  else if(history.state?.modal)history.back();
 }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('popstate',()=>document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')));
+// Al actualizar te quedas en la misma pestaña; al abrir la app de nuevo empieza en Inicio
+try{const t=sessionStorage.getItem('media_tab');if(t&&performance.getEntriesByType('navigation')[0]?.type==='reload'&&document.querySelector(`#nav [data-t="${t}"]`))tab=t}catch{}
 mark();render();spanish();
 (async()=>{for(const i of items.filter(i=>i.type==='movie'&&!i.year)){try{const m=(await filmSearch(i.title+' película')).find(m=>plain(m.title)===plain(i.title));if(m?.year){i.year=m.year;save();render()}}catch{}}})();
 (async()=>{for(const i of items.filter(i=>i.type==='serie'&&(!i.air||(i.status==='watching'&&i.status2!=='Ended'))))await reload(i)})();
