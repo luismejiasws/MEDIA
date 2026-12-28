@@ -1,6 +1,6 @@
-const CACHE = 'media-v1';
+const CACHE = 'media-v4';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'manifest.json', 'icon-192.png', 'icon-512.png'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'manifest.json', 'icono-192.png', 'icono-512.png'])));
   self.skipWaiting();
 });
 self.addEventListener('fetch', (e) => {
