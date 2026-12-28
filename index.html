@@ -243,7 +243,7 @@ const watched=list=>list.flatMap(i=>{if(i.type==='movie')return i.status==='done
 function seriesCard(i){
  const l=watchedSeasons(i),n=serieScore(i);
  const tag={anime:'Anime',anim:'Animada',live:'Acción real'}[i.subtype]||'Serie';
- const rows=l.map(s=>{const v=seasonScore(i,s);return `<div class="now">✅ Temporada ${s}${paren(seasonYear(i,s))}${v!=null?' · ★ '+fmt(v):''}</div>`}).join('')||'<div class="now">✅ Serie vista</div>';
+ const rows=l.map(s=>{const v=seasonScore(i,s);return `<div class="now">✅ Temporada ${s}${paren(seasonYear(i,s))}${v!=null?' · ★ '+fmt(v):''}</div>${i.dates?.[s]?.fin?`<div class="meta">📅 Terminada el ${dmy(i.dates[s].fin)}</div>`:''}`}).join('')||'<div class="now">✅ Serie vista</div>';
  const info=rows+`<div class="score">${n!=null?'★ Serie: '+fmt(n):'Sin nota'}</div>`+(i.status==='watching'?`<div class="meta">▶️ Sigues en la temporada ${i.season||1}, en Viendo</div>`:'');
  return `<div class="card" data-id="${esc(i.id)}" data-s="${l.at(-1)||i.season||1}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body"><span class="tag">${tag}</span><div class="title">${titleYear(i)}</div>${info}</div><div class="actions"><button class="mini primary" data-a="rate">⭐ Calificar</button><button class="mini" data-a="info">ℹ️</button><button class="mini" data-a="edit">✏️</button><button class="mini" data-a="del">🗑️</button></div></div>`;
 }
