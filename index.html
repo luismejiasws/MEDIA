@@ -118,7 +118,7 @@ nav button.on{color:#fff}
 <input id="q" type="search" placeholder="Buscar en mi lista..." style="margin-top:12px">
 <div class="pills" id="pills"></div>
 <div id="list"></div>
-<div class="credit">Datos e imágenes de series: <a href="https://www.tvmaze.com" target="_blank" rel="noopener" style="color:inherit">TVmaze</a> (licencia CC BY-SA). Películas: Wikipedia (CC BY-SA). Si usas una clave de TMDB: esta app usa su servicio, sin estar avalada ni certificada por TMDB. Algunos textos usan traducción automática.</div>
+<div class="credit">Datos e imágenes de series: <a href="https://www.tvmaze.com" target="_blank" rel="noopener" style="color:inherit">TVmaze</a> (licencia CC BY-SA). Películas: Wikipedia (CC BY-SA). Algunos textos usan traducción automática.</div>
 </div>
 <div id="toast" role="status"></div>
 <nav id="nav"><i id="ind"></i>
@@ -174,12 +174,11 @@ nav button.on{color:#fff}
 <label>Copia de seguridad: un archivo con todas tus listas y notas, por si cambias de teléfono o se borra algo.</label>
 <div class="two"><button class="btn" id="t-save">💾 Guardar copia</button><button class="btn" id="t-load">📂 Recuperar copia</button></div>
 <input type="file" id="t-file" accept=".json,application/json" hidden>
-<label for="t-key">Clave de TMDB (para buscar películas)</label><input id="t-key" type="password">
 <div class="two" style="margin-top:14px"><button class="btn" id="t-wipe">🗑️ Borrar todo</button><button class="btn primary" id="t-ok">Listo</button></div>
 </div></div>
 
 <script>
-const KEY='media_v3', TKEY='di_tmdb_key_v1';
+const KEY='media_v3', TKEY='media_sin_clave';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -207,28 +206,27 @@ function card(i,rank){
  if(i.code)tags+=`<span class="tag">${esc(i.code)}</span>`;
  let info='',act='',strip='';
  if(i.type==='movie'){
-  if(i.year)info+=`<div class="meta">${esc(i.year)}</div>`;
   if(i.status==='want')act=b('seen','✔ Ya la vi','primary');
   else{info+=`<div class="score">${i.score!=null?'★ '+fmt(i.score):'Sin nota'}</div>${i.seen?`<div class="meta">📅 Vista el ${dmy(i.seen)}</div>`:''}`;act=b('edit','⭐ Calificar')}
  }else{
   const s=i.season||1,c=+i.currentEp||0,t=count(i,s)||+i.totalEp||0;
-  if(i.status==='want'){info=`<div class="meta">${t?`Temporada ${s}: ${t} capítulos`:''}</div>`;act=b('start','▶ Empezar a ver','primary')}
+  if(i.status==='want'){info=`<div class="meta">${t?`Temporada ${s}${paren(seasonYear(i,s))}: ${t} capítulos`:''}</div>`;act=b('start','▶ Empezar a ver','primary')}
   else if(i.status==='done'){info='<div class="now">✅ Terminada</div>';act=b('start','↺ Volver a ver')}
   else{
    const name=epName(i,s,c);
-   info=`<div class="now">Temporada ${s} · ${c?`Capítulo <b>${c}</b>${t?' de '+t:''}`:'Toca el capítulo que viste'}</div>${c&&name?`<div class="meta">${esc(name)}</div>`:''}${long(i)?`<div class="meta">${c?`Vas por el ${before(i,s)+c} de ${allEps(i)} en total`:`${allEps(i)} capítulos en total`}</div>`:''}`;
+   info=`<div class="now">Temporada ${s}${paren(seasonYear(i,s))} · ${c?`Capítulo <b>${c}</b>${t?' de '+t:''}`:'Toca el capítulo que viste'}</div>${c&&name?`<div class="meta">${esc(name)}</div>`:''}${long(i)?`<div class="meta">${c?`Vas por el ${before(i,s)+c} de ${allEps(i)} en total`:`${allEps(i)} capítulos en total`}</div>`:''}`;
    const total=t||c+1;
    strip=`<div class="strip">${Array.from({length:total},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e);const v=i.epRatings?.[`T${s}_${e}`];return `<span class="cell"><button class="num ${e<c?'seen':e===c?'last':ok?'':'lock'}" data-a="ep" data-e="${e}" aria-label="Capítulo ${e}${ok?'':' sin estrenar'}">${ok?e:'🔒'+e}</button><small>${v!=null?'★'+v:''}</small></span>`}).join('')}</div>`;
    if(t&&c>=t&&i.seasons?.[s+1])act=aired(i,s+1,1)?b('season',`Temporada ${s+1} ➡`,'primary'):`<span class="meta">🔒 Temporada ${s+1}: ${when(i,s+1,1)}</span>`;
    else if(c<t&&!aired(i,s,c+1))info+=`<div class="meta">🔒 El ${c+1} ${when(i,s,c+1)}</div>`;
   }
-  const n=serieScore(i),per=Object.entries(allSeasons(i)).map(([k,v])=>`T${k}: ${v}`);
+  const n=serieScore(i),cur=i.status==='want'?null:seasonScore(i,i.season||1),per=cur!=null?[`T${i.season||1}: ${cur}`]:[];
   if(n!=null||per.length)info+=`<div class="score">★ ${[n!=null?'Serie: '+n:'',...per].filter(Boolean).join(' · ')}</div>`;
   if(i.status!=='want')act+=b('rate','⭐ Calificar');
  }
  if(i.type==='serie'&&seriesDates(i))info+=`<div class="meta">📅 ${seriesDates(i)}</div>`;
  if(i.summary&&!english(i))info+=`<div class="meta clip" data-a="info">${esc(i.summary)}</div>`;
- return `<div class="card" data-id="${esc(i.id)}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body">${tags}<div class="title">${rank?rank+'. ':''}${esc(i.title)}</div>${info}</div>${strip}<div class="actions">${act}${b('info','ℹ️')}${b('edit','✏️')}${b('del','🗑️')}</div></div>`;
+ return `<div class="card" data-id="${esc(i.id)}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body">${tags}<div class="title">${rank?rank+'. ':''}${titleYear(i)}</div>${info}</div>${strip}<div class="actions">${act}${b('info','ℹ️')}${b('edit','✏️')}${b('del','🗑️')}</div></div>`;
 }
 
 // Vistas: cada temporada terminada va aparte, igual que cada película
@@ -244,9 +242,9 @@ const watched=list=>list.flatMap(i=>i.type==='movie'?(i.status==='done'?[{i,date
 function seasonCard(i,s){
  const n=seasonScore(i,s),d=i.dates?.[s]||{},t=count(i,s);
  const tag={anime:'Anime',anim:'Animada',live:'Acción real'}[i.subtype]||'Serie';
- let info=`<div class="now">✅ Temporada ${s}${seasonYear(i,s)?' · '+seasonYear(i,s):''}</div>${t?`<div class="meta">${t} capítulos</div>`:''}<div class="score">${n!=null?'★ '+fmt(n):'Sin nota'}</div>`;
+ let info=`<div class="now">✅ Temporada ${s}${paren(seasonYear(i,s))}</div>${t?`<div class="meta">${t} capítulos</div>`:''}<div class="score">${n!=null?'★ T'+s+': '+fmt(n):'Sin nota'}${serieScore(i)!=null?' · Serie: '+fmt(serieScore(i)):''}</div>`;
  info+=`<div class="meta">📅 ${d.fin?'Terminada el '+dmy(d.fin):'Sin fecha: ponla en ⭐ Calificar'}</div>`;
- return `<div class="card" data-id="${esc(i.id)}" data-key="${esc(i.id)}#${s}" data-s="${s}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body"><span class="tag">${tag}</span><div class="title">${esc(i.title)}</div>${info}</div><div class="actions"><button class="mini primary" data-a="rate">⭐ Calificar</button><button class="mini" data-a="info">ℹ️</button></div></div>`;
+ return `<div class="card" data-id="${esc(i.id)}" data-key="${esc(i.id)}#${s}" data-s="${s}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body"><span class="tag">${tag}</span><div class="title">${titleYear(i)}</div>${info}</div><div class="actions"><button class="mini primary" data-a="rate">⭐ Calificar</button><button class="mini" data-a="info">ℹ️</button></div></div>`;
 }
 function render(){
  const c=f=>items.filter(f).length;
@@ -269,6 +267,7 @@ function render(){
  if(tab==='home')return renderRecs();
  const nf=i=>i.type==='movie'?(i.status==='done'?i.score??0:-1):serieScore(i)??-1;
  if(tab==='movies'||tab==='series')list.sort((a,b)=>nf(b)-nf(a));
+ if(tab==='watching')list.sort((a,b)=>(b.last||0)-(a.last||0));
  const seen=tab==='done'?watched(list):null;
  if(seen)list=seen;
  if(!list.length){$('list').innerHTML='<div class="empty"><b>🎬</b>Todavía no hay nada aquí.<br>Toca <strong>＋ Agregar</strong> para empezar.</div>';return}
@@ -325,7 +324,12 @@ $('list').onclick=e=>{
  if(a==='info')return openInfo(i);
  if(a==='ep'){
   if(!mark_ep(i,i.season||1,+btn.dataset.e))return;
-  burst(e);save();render();
+  burst(e);
+  const strips=()=>[...document.querySelectorAll('#list .card')].map(c=>[c.dataset.id,c.querySelector('.strip')?.scrollLeft]);
+  const before_=strips();save();render();
+  // Al subir la tarjeta, la fila de capítulos se queda donde estaba
+  for(const [id,x] of before_){const el=document.querySelector(`#list .card[data-id="${CSS.escape(id)}"] .strip`);if(el&&x!=null)el.scrollLeft=x}
+  if(tab==='watching')document.querySelector(`#list .card[data-id="${CSS.escape(i.id)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});
   return;
  }
  if(a==='edit')return openAdd(i);
@@ -333,10 +337,10 @@ $('list').onclick=e=>{
  if(a==='del'){if(!confirm(`¿Borrar "${i.title}" y sus notas?`))return;items=items.filter(x=>x!==i)}
  if(a==='plus')i.currentEp=(+i.currentEp||0)+1;
  if(a==='minus')i.currentEp=Math.max(0,i.currentEp-1);
- if(a==='start'){i.status='watching';toast('Pasó a "Viendo"')}
+ if(a==='start'){i.status='watching';i.last=Date.now();toast('Pasó a "Viendo"')}
  if(a==='finish'){i.status='done';((i.dates??={})[i.season||1]??={}).fin??=today();toast('Pasó a "Vistas"')}
  if(a==='seen'){i.status='done';i.seen??=today();if(!i.seen)i.seen=today();save();render();openAdd(i);return toast('Ponle tu nota')}
- if(a==='season'){const n=(i.season||1)+1;if(i.seasons&&!i.seasons[n]){i.status='done';toast('No hay más temporadas. Pasó a "Vistas"')}else goSeason(i,n)}
+ if(a==='season'){const n=(i.season||1)+1;if(i.seasons&&!i.seasons[n]){i.status='done';toast('No hay más temporadas. Pasó a "Vistas"')}else{goSeason(i,n);i.last=Date.now()}}
  save();render();
 };
 
@@ -383,6 +387,7 @@ function when(i,s,e){const t=i.air?.[s]?.[e];return t?'sale el '+new Date(t).toL
 function mark_ep(i,s,e){
  if(!aired(i,s,e)){toast(`El capítulo ${e} ${when(i,s,e)} 🔒`);return false}
  goSeason(i,s,seenIn(i,s)===e?e-1:e);
+ i.last=Date.now();
  if(i.status!=='watching'){i.status='watching'}
  const d=((i.dates??={})[s]??={}),now=today();
  if(i.currentEp>0)d.ini??=now;else if(d.ini===now)delete d.ini;
@@ -396,6 +401,9 @@ const before=(d,s)=>Object.keys(d?.seasons||{}).filter(k=>+k<s).reduce((t,k)=>t+
 const allEps=d=>before(d,Infinity);
 const long=d=>Object.keys(d?.seasons||{}).length>1&&(allEps(d)>=100||Object.keys(d?.years||{}).length>0);
 // Año en que salió cada temporada, según la fecha de sus capítulos
+// Año entre paréntesis para títulos y temporadas
+const paren=y=>y?` <span style="opacity:.65;font-weight:500">(${esc(y)})</span>`:'';
+const titleYear=i=>{const y=i.year||(i.type==='serie'?seasonYear(i,1):'');return esc(i.title)+(y&&!String(i.title).includes('('+y+')')?paren(y):'')};
 const seasonYear=(d,s)=>{const y=Object.values(d?.air?.[s]||{}).filter(Boolean).map(t=>String(t).slice(0,4)).sort()[0];return y||(d?.years?.[s]?String(d.years[s]):'')};
 function options(data,sel){
  const keys=Object.keys(data?.seasons||{}).map(Number);
@@ -413,25 +421,60 @@ function goSeason(i,n,seen){
 $('k-serie').onclick=()=>setKind('serie');$('k-movie').onclick=()=>setKind('movie');
 
 async function json(u){const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error(r.status);return r.json()}
+const bareName=t=>String(t).replace(/^Anexo:/,'').replace(/\s*\([^)]*\)$/,'');
+const tvSearch=async q=>(await json('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q))).map(x=>x.show);
+const toResult=(s,title)=>({genres:s.genres||[],status2:s.status||'',network:s.network?.name||s.webChannel?.name||'',rating:s.rating?.average||'',english:noTags(s.summary),tvmazeId:s.id,title:title||s.name,original:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium||'',sub:s.genres?.includes('Anime')?'anime':s.type==='Animation'?'anim':'live'});
+// Nombres en español: Wikipedia dice cómo se llama la serie en inglés y en Latinoamérica
+async function wikiNames(q){
+ const d=await json('https://es.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q+' serie',gsrlimit:'8',...wikiProps}));
+ return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index)
+  .filter(p=>!/^(episodio|película)/i.test(p.description||'')&&/serie|anime|televisi|telenovela|programa|reality|dibujos/i.test((p.description||'')+' '+p.title+' '+(p.extract||'').slice(0,200))&&p.langlinks?.[0])
+  .slice(0,6).map(p=>{const en=bareName(p.langlinks[0]['*']);return {es:latam(p.title,pageText(p))||en,en}});
+}
+// Con clave de TMDB: nombres oficiales de Latinoamérica
+async function tmdbNames(q){
+ if(!hasKey())return [];
+ const list=(await tmdb('search/tv','&query='+encodeURIComponent(q))).results.slice(0,4);
+ const out=await Promise.all(list.map(async r=>{try{
+  const imdb=(await tmdb(`tv/${r.id}/external_ids`)).imdb_id;if(!imdb)return null;
+  const show=await json('https://api.tvmaze.com/lookup/shows?imdb='+imdb);
+  return {show,title:r.name};
+ }catch{return null}}));
+ return out.filter(Boolean);
+}
+const toEnglish=async q=>(await json('https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl=en&dt=t&q='+encodeURIComponent(q)))[0].map(x=>x[0]).join('').trim();
+async function findSeries(q){
+ const [direct,names,english_]=await Promise.all([tvSearch(q).catch(()=>null),wikiNames(q).catch(()=>[]),toEnglish(q).catch(()=>'')]);
+ const out=[],add=(s,title)=>{if(s&&!out.some(o=>o.tvmazeId===s.id))out.push(toResult(s,title))};
+ (await tmdbNames(q).catch(()=>[])).forEach(x=>add(x.show,x.title));
+ for(const n of names){
+  const hit=(await tvSearch(n.en).catch(()=>[])).find(s=>plain(s.name)===plain(n.en));
+  add(hit,n.es);
+ }
+ (direct||[]).slice(0,4).forEach(s=>add(s));
+ if(english_&&plain(english_)!==plain(q))(await tvSearch(english_).catch(()=>[])).slice(0,3).forEach(s=>add(s));
+ if(!out.length&&!direct)throw new Error('sin conexión');
+ return out;
+}
 $('search').onclick=async()=>{
  const q=$('f-title').value.trim(),k=kind;if(!q)return toast('Escribe el nombre primero.');
  const key=(localStorage.getItem(TKEY)||'').trim();
  $('results').innerHTML='<div class="meta">Buscando...</div>';
  try{
   const list=k==='serie'
-   ?(await json('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q))).map(({show:s})=>({genres:s.genres||[],status2:s.status||'',network:s.network?.name||s.webChannel?.name||'',rating:s.rating?.average||'',english:noTags(s.summary),tvmazeId:s.id,title:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium,sub:s.genres?.includes('Anime')?'anime':s.type==='Animation'?'anim':'live'}))
+   ?await findSeries(q)
    :!key?await wikiMovies(q)
    :(await json(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=es-MX&query=${encodeURIComponent(q)}`)).results.map(m=>({tmdbId:m.id,title:m.title,year:(m.release_date||'').slice(0,4),poster:m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:''}));
   const top=list.slice(0,6);
-  $('results').innerHTML=top.length?top.map((r,n)=>`<button class="result" data-n="${n}">${poster(r.poster,k)}<span>${esc(r.title)} <span class="sub">${esc(r.year)}</span></span></button>`).join(''):'<div class="meta">No apareció. Prueba el nombre en inglés.</div>';
+  $('results').innerHTML=top.length?top.map((r,n)=>`<button class="result" data-n="${n}">${poster(r.poster,k)}<span>${esc(r.title)} <span class="sub">${esc(r.year)}${r.original&&k==='serie'&&plain(r.original)!==plain(r.title)?' · '+esc(r.original):''}</span></span></button>`).join(''):'<div class="meta">No apareció. Revisa cómo está escrito o prueba con menos palabras.</div>';
   $('results').onclick=e=>{const b=e.target.closest('[data-n]');if(b)choose(top[b.dataset.n])};
- }catch{$('results').innerHTML='<div class="meta">No se pudo buscar. Revisa tu internet o la clave.</div>'}
+ }catch{$('results').innerHTML='<div class="meta">No se pudo buscar. Revisa tu internet.</div>'}
 };
 // Películas sin clave: se busca en Wikipedia en español y el póster sale de la versión en inglés
 const wikiMovies=q=>filmSearch(q+' película');
 async function filmSearch(q){
  const api=(lang,o)=>json(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',origin:'*',...o}));
- const found=await api('es',{generator:'search',gsrsearch:q,gsrlimit:'15',prop:'langlinks|description|extracts',lllang:'en',lllimit:'max',exintro:'1',explaintext:'1',exlimit:'max'});
+ const found=await api('es',{generator:'search',gsrsearch:q,gsrlimit:'15',...wikiProps});
  const esFilm=Object.values(found.query?.pages||{}).sort((a,b)=>a.index-b.index)
   .filter(p=>/^(película|filme|largometraje)/i.test(p.description||'')||/\(película/i.test(p.title));
  const en=esFilm.map(p=>p.langlinks?.[0]?.['*']).filter(Boolean);
@@ -440,7 +483,7 @@ async function filmSearch(q){
   const d=await api('en',{titles:en.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'342',pilicense:'any',pilimit:'50'});
   for(const p of Object.values(d.query?.pages||{}))posters[p.title]=p.thumbnail?.source||'';
  }catch{}
- return esFilm.map(p=>({page:p.title,extract:(p.extract||'').slice(0,200),title:p.title.replace(/\s*\([^)]*(película|filme)[^)]*\)$/i,''),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
+ return esFilm.map(p=>({page:p.title,extract:(p.extract||'').slice(0,200),title:latam(p.title,pageText(p))||bareName(p.langlinks?.[0]?.['*']||p.title),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
 }
 let loading=false;
 async function choose(r){
@@ -488,6 +531,7 @@ $('save').onclick=()=>{
  else Object.assign(r,{subtype:$('f-sub').value,code:$('f-code').value.trim().toUpperCase(),season:Math.max(1,+$('f-season').value||1),currentEp:Math.max(0,+$('f-ep').value||0),totalEp:+$('f-total').value||null,seasonScores:keep.seasonScores||{},epRatings:keep.epRatings||{}});
  if(kind==='serie')r.prog={...keep.prog,...(keep.season?{[keep.season]:keep.currentEp}:{}),[r.season]:r.currentEp};
  if(kind==='serie'&&r.air&&count(r,r.season)){r.currentEp=Math.min(r.currentEp,lastAired(r,r.season));r.prog[r.season]=r.currentEp}
+ if(!old&&r.status==='watching')r.last=Date.now();
  items=old?items.map(x=>x===old?r:x):[r,...items];
  save();$('m-add').classList.remove('open');
  tab=r.status==='done'&&r.type==='movie'?'movies':r.status;mark();render();toast('Guardado 🎬');
@@ -589,8 +633,8 @@ $('eps').onclick=e=>{
 $('r-reload').onclick=()=>reload(get(rateId));
 
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
-$('tools').onclick=()=>{$('t-key').value=localStorage.getItem(TKEY)||'';$('m-tools').classList.add('open')};
-$('t-ok').onclick=()=>{localStorage.setItem(TKEY,$('t-key').value.trim());$('m-tools').classList.remove('open')};
+$('tools').onclick=()=>{$('m-tools').classList.add('open')};
+$('t-ok').onclick=()=>{$('m-tools').classList.remove('open')};
 $('t-rank').onclick=async()=>{
  const top=(t,f)=>items.filter(i=>i.type===t&&f(i)!=null).sort((a,b)=>f(b)-f(a)).map((i,n)=>`${n+1}. ${i.title} (${f(i)}/10)`);
  const m=top('movie',i=>i.score),s=top('serie',serieScore);
@@ -752,7 +796,7 @@ const mine=r=>items.some(i=>i.type===r.type&&((r.tmdbId&&i.tmdbId===r.tmdbId)||(
 function renderRecs(){
  const list=recs.map((r,n)=>({r,n})).filter(x=>!mine(x.r));
  $('list').innerHTML=(recMsg?`<div class="empty"><b>✨</b>${esc(recMsg)}</div>`:'')+
-  list.map(({r,n})=>`<div class="card">${poster(r.poster,r.type)}<div class="body"><span class="tag">${r.type==='movie'?'Película':'Serie'}</span><div class="title">${esc(r.title)}</div><div class="meta">${esc(r.year)} · Porque viste ${esc(r.why)}<br>${pending(r)?'Traduciendo el resumen…':esc(r.overview.slice(0,130))+(r.overview.length>130?'…':'')}</div><div class="actions"><button class="mini primary" data-a="addrec" data-n="${n}">＋ Por ver</button></div></div></div>`).join('');
+  list.map(({r,n})=>`<div class="card">${poster(r.poster,r.type)}<div class="body"><span class="tag">${r.type==='movie'?'Película':'Serie'}</span><div class="title">${titleYear(r)}</div>${r.type==='serie'&&r.original&&plain(r.original)!==plain(r.title)?`<div class="meta">Original: ${esc(r.original)}</div>`:''}<div class="meta">Porque viste ${esc(r.why)}<br>${pending(r)?'Traduciendo el resumen…':esc(r.overview.slice(0,130))+(r.overview.length>130?'…':'')}</div><div class="actions"><button class="mini primary" data-a="addrec" data-n="${n}">＋ Por ver</button></div></div></div>`).join('');
 }
 
 let busy=false;
@@ -770,7 +814,7 @@ async function recommend(){
    const movie=seed.type==='movie',path=movie?'movie':'tv';
    const id=seed.tmdbId||(await tmdb('search/'+path,'&query='+encodeURIComponent(seed.title))).results[0]?.id;
    if(!id)return;
-   (await tmdb(`${path}/${id}/recommendations`)).results.slice(0,12).forEach((m,pos)=>{
+   (await tmdb(`${path}/${id}/recommendations`)).results.slice(0,20).filter(m=>movie||(m.genre_ids||[]).includes(16)===(seed.subtype==='anime'||seed.subtype==='anim')).forEach((m,pos)=>{
     const k=path+m.id,points=(score(seed)??7)*(1-pos/20);
     const r=all.get(k)||{type:seed.type,tmdbId:m.id,title:m.title||m.name,original:m.original_title||m.original_name,year:(m.release_date||m.first_air_date||'').slice(0,4),overview:m.overview||'',poster:m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:'',sub:(m.genre_ids||[]).includes(16)?(m.original_language==='ja'?'anime':'anim'):'live',why:seed.title,points:0};
     r.points+=points;all.set(k,r);
@@ -778,7 +822,7 @@ async function recommend(){
   }catch{fails++}
  }));
  busy=false;
- if(fails===seeds.length){recMsg='No se pudo conectar. Revisa tu internet o tu clave.';return render()}
+ if(fails===seeds.length){recMsg='No se pudo conectar. Revisa tu internet.';return render()}
  const found=[...all.values()].filter(r=>!mine(r)).sort((a,b)=>b.points-a.points),seen=new Set([...history_(),...recs.map(recId)]);
  const fresh=found.filter(r=>!seen.has(recId(r)));
  recs=(fresh.length>=10?fresh:[...fresh,...mix(found.filter(r=>!fresh.includes(r)))]).slice(0,10);remember(recs);
@@ -881,11 +925,49 @@ async function freeRecs(seeds,score){
 // Los resúmenes de las series llegan en inglés: se traducen antes de mostrarse
 let trBusy=false;
 const pending=r=>r.type==='serie'&&r.tvmazeId&&r.overview&&!r.es;
+const noTitle=r=>r.type==='serie'&&r.tvmazeId&&!r.tt2;
+const LATAM=/hispanoam[eé]rica|latinoam[eé]rica|am[eé]rica latina/i;
+const cleanWiki=t=>String(t||'').replace(/<ref[\s\S]*?(<\/ref>|\/>)/g,'').replace(/<!--[\s\S]*?-->/g,'').replace(/<br\s*\/?>/gi,'\n').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/\{\{\s*(?:small|nowrap|pequeño)\s*\|([^{}]*)\}\}/gi,'$1').replace(/\{\{\s*(Hispanoam[eé]rica|Latinoam[eé]rica|España)\s*\}\}/gi,'($1)').replace(/\{\{[^{}|]*\}\}/g,' ').replace(/\{\{[^{}|\n]*\|?|\}\}/g,'\n').replace(/'{2,}|<[^>]+>/g,'');
+const tidy=t=>t.replace(/^[\s|=*•·:;,\-]+|[\s|=*•·:;,\-«»"“”]+$/g,'').replace(/^[«"“]/,'').replace(/^.*=\s*/,'').trim();
+// Devuelve el título para Latinoamérica; '' si el de la página es el de España
+function latam(page,text){
+ const t=cleanWiki(text),name=bareName(page),LA='(?:Hispanoam[eé]rica|Latinoam[eé]rica|Am[eé]rica Latina)';
+ // Quita lo que venga pegado del título de España o de la frase
+ const only=v=>tidy(tidy(v).replace(/^.*\ben España(?: y|,| e)? /i,'').replace(/^.*?\b(?:titulad[ao]|conocid[ao]|llamad[ao])(?: como)? /i,'').replace(/^(?:y |o )?(?:como )?/i,''));
+ let spain=false,m;
+ // En la ficha: "Nombre (Hispanoamérica)" o "Hispanoamérica: Nombre"
+ for(m of t.matchAll(/([^\n()|=]{2,90}?)[ \t]*\n?[ \t]*\(([^()\n]{0,30})\)/g)){
+  const who=only(m[1]);
+  if(new RegExp('^\\s*(?:en )?'+LA,'i').test(m[2])&&who)return who;
+  if(/^\s*(?:en )?España/i.test(m[2])&&plain(who)===plain(name))spain=true;
+ }
+ if(m=t.match(new RegExp(LA+'[ \\t]*:[ \\t]*([^\\n|;.()]{2,90})','i')))return only(m[1]);
+ // En una frase: "Nombre en Hispanoamérica" o "en Hispanoamérica como Nombre"
+ if(m=t.match(new RegExp('en '+LA+',? (?:como|se (?:titul[oó]|conoce como|llam[oó])) ([^,;.()\\n]{2,90}?)(?= y en | en España|[,;.()\\n]|$)','i')))return only(m[1]);
+ if(m=t.match(new RegExp('(?:titulad[ao]|conocid[ao]|llamad[ao])(?: como)? ([^,;.()\\n]{2,90}?) en '+LA,'i')))return only(m[1]);
+ m=t.match(/(?:titulad[ao]|conocid[ao]|llamad[ao])(?: como)? ([^,;.()\n]{2,90}?) en España/i);
+ if(m&&plain(tidy(m[1]))===plain(name))spain=true;
+ return spain?'':name;
+}
+const pageText=p=>(p.revisions?.[0]?.slots?.main?.['*']||'')+'\n'+(p.extract||'');
+const wikiProps={prop:'langlinks|description|extracts|revisions',lllang:'en',lllimit:'max',exintro:'1',explaintext:'1',exlimit:'max',rvprop:'content',rvslots:'main',rvsection:'0'};
+const hasKey=()=>(localStorage.getItem(TKEY)||'').trim();
+// Título de una recomendación
+async function esTitle(name,year){
+ if(hasKey()){
+  const list=(await tmdb('search/tv','&query='+encodeURIComponent(name))).results;
+  const hit=list.find(r=>(r.first_air_date||'').startsWith(year||''))||list[0];
+  if(hit?.name)return hit.name;
+ }
+ const n=(await wikiNames(name)).find(n=>plain(n.en)===plain(name));
+ return n?.es||name;
+}
 async function trRecs(){
  if(trBusy||navigator.onLine===false)return;
  trBusy=true;const now=recs;
- for(const r of now.filter(pending)){
-  try{r.overview=await translate(r.overview);r.es=true}catch{break}
+ for(const r of now.filter(r=>pending(r)||noTitle(r))){
+  if(noTitle(r))try{r.original??=r.title;r.title=await esTitle(r.original,r.year)||r.original;r.tt2=true}catch{}
+  if(pending(r))try{r.overview=await translate(r.overview);r.es=true}catch{break}
   if(now!==recs)break;keepRecs();if(tab==='home')render();
  }
  trBusy=false;if(now!==recs)trRecs();
@@ -943,6 +1025,7 @@ new MutationObserver(()=>{
 }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('popstate',()=>document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')));
 mark();render();spanish();
+(async()=>{for(const i of items.filter(i=>i.type==='movie'&&!i.year)){try{const m=(await filmSearch(i.title+' película')).find(m=>plain(m.title)===plain(i.title));if(m?.year){i.year=m.year;save();render()}}catch{}}})();
 (async()=>{for(const i of items.filter(i=>i.type==='serie'&&(!i.air||(i.status==='watching'&&i.status2!=='Ended'))))await reload(i)})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
