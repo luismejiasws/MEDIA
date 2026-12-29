@@ -106,6 +106,10 @@ nav button.on{color:#fff}
 #brand,header .logo{cursor:pointer}
 .si{position:relative}
 .si svg{position:absolute;left:calc(50% - 4px);top:-.16em;width:.36em;height:.36em;margin-left:-.18em;fill:var(--gold);filter:drop-shadow(0 0 6px #ffd166aa)}
+.card.rec{cursor:pointer}
+.vermas{font-size:.76rem;opacity:.65;margin-top:6px}
+.f-poster{display:block;width:150px;max-width:45%;margin:0 auto 12px;border-radius:16px}
+.f-desc{line-height:1.55;margin-top:12px;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -168,6 +172,11 @@ nav button.on{color:#fff}
 <div class="modal" id="m-info"><div class="box">
 <div id="info-body"></div>
 <div class="two" style="margin-top:16px"><button class="btn" data-close>Cerrar</button><button class="btn primary" id="info-eps">⭐ Capítulos y notas</button></div>
+</div></div>
+
+<div class="modal" id="m-ficha"><div class="box">
+<div id="ficha-body"></div>
+<div class="two" style="margin-top:16px"><button class="btn" data-close>Cerrar</button><button class="btn primary" id="ficha-add">＋ Por ver</button></div>
 </div></div>
 
 <div class="modal" id="m-tools"><div class="box">
@@ -328,7 +337,8 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 
 $('list').onclick=e=>{
- const btn=e.target.closest('[data-a]');if(!btn)return;
+ const btn=e.target.closest('[data-a]');
+ if(!btn){const c=e.target.closest('[data-ficha]');if(c)openFicha(+c.dataset.ficha);return}
  if(btn.dataset.a==='refresh')return recommend();
  if(btn.dataset.a==='addrec')return addRec(+btn.dataset.n,btn);
  const i=get(btn.closest('.card').dataset.id),a=btn.dataset.a;
@@ -494,7 +504,7 @@ async function filmSearch(q){
   const d=await api('en',{titles:en.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'342',pilicense:'any',pilimit:'50'});
   for(const p of Object.values(d.query?.pages||{}))posters[p.title]=p.thumbnail?.source||'';
  }catch{}
- return esFilm.map(p=>({page:p.title,extract:(p.extract||'').slice(0,200),about:(p.description||'')+' '+(p.extract||'').slice(0,700),title:latam(p.title,pageText(p))||bareName(p.langlinks?.[0]?.['*']||p.title),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
+ return esFilm.map(p=>({page:p.title,extract:(p.extract||'').slice(0,200),full:(p.extract||'').trim(),about:(p.description||'')+' '+(p.extract||'').slice(0,700),title:latam(p.title,pageText(p))||bareName(p.langlinks?.[0]?.['*']||p.title),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
 }
 let loading=false;
 async function choose(r){
@@ -790,7 +800,7 @@ const mine=r=>items.some(i=>i.type===r.type&&((r.tmdbId&&i.tmdbId===r.tmdbId)||(
 function renderRecs(){
  const list=recs.map((r,n)=>({r,n})).filter(x=>!mine(x.r));
  $('list').innerHTML=(recMsg?`<div class="empty"><b>✨</b>${esc(recMsg)}</div>`:'')+
-  list.map(({r,n})=>`<div class="card">${poster(r.poster,r.type)}<div class="body"><span class="tag">${r.type==='movie'?'Película':'Serie'}</span><div class="title">${titleYear(r)}</div>${r.type==='serie'&&r.original&&plain(r.original)!==plain(r.title)?`<div class="meta">Original: ${esc(r.original)}</div>`:''}<div class="meta">Porque viste ${esc(r.why)}<br>${pending(r)?'Traduciendo el resumen…':esc(r.overview.slice(0,130))+(r.overview.length>130?'…':'')}</div><div class="actions"><button class="mini primary" data-a="addrec" data-n="${n}">＋ Por ver</button></div></div></div>`).join('');
+  list.map(({r,n})=>`<div class="card rec" data-ficha="${n}">${poster(r.poster,r.type)}<div class="body"><span class="tag">${r.type==='movie'?'Película':'Serie'}</span><div class="title">${titleYear(r)}</div>${r.type==='serie'&&r.original&&plain(r.original)!==plain(r.title)?`<div class="meta">Original: ${esc(r.original)}</div>`:''}<div class="meta">Porque viste ${esc(r.why)}<br>${pending(r)?'Traduciendo el resumen…':esc(r.overview.slice(0,130))+(r.overview.length>130?'…':'')}</div><div class="vermas">👆 Toca para ver la ficha</div><div class="actions"><button class="mini primary" data-a="addrec" data-n="${n}">＋ Por ver</button></div></div></div>`).join('');
 }
 
 let busy=false;
@@ -923,7 +933,7 @@ async function movieTraits(i){
 }
 async function freeMovies(seeds){
  const seen=new Set(history_()),now=new Set(recs.map(recId)),used=new Set();
- const asRec=(m,why)=>({type:'movie',title:m.title,original:m.title,year:m.year,poster:m.poster,overview:m.extract,why,sub:'live'});
+ const asRec=(m,why)=>({type:'movie',title:m.title,original:m.title,year:m.year,poster:m.poster,overview:m.extract,full:m.full,page:m.page,why,sub:'live'});
  const words=tr=>THEMES.filter(x=>tr.t.includes(x[0])).sort((a,b)=>STRONG.includes(b[0])-STRONG.includes(a[0])).slice(0,2);
  const from=[...mix(seeds.filter(i=>i.type==='movie')).slice(0,4),...mix(seeds.filter(i=>i.type==='serie')).slice(0,3)];
  const lists=await Promise.all(from.map(async seed=>{
@@ -1004,12 +1014,58 @@ async function esTitle(name,year){
  const n=(await wikiNames(name)).find(n=>plain(n.en)===plain(name));
  return n?.es||name;
 }
+// Ficha técnica: descripción completa (y temporadas en las series), guardada para leerla sin internet
+async function loadFicha(r){
+ if(r.type==='movie'){
+  const all=await filmSearch((r.original||r.title)+' película');
+  const m=all.find(x=>x.page===r.page)||all.find(x=>plain(x.title)===plain(r.title)&&(!r.year||x.year===r.year));
+  r.full=m?.full||r.full||r.overview;r.year=r.year||m?.year;
+ }else{
+  let id=r.tvmazeId;
+  if(!id)id=(await json('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(r.original||r.title)))[0]?.show?.id;
+  if(!id)return;
+  const x=await json(`https://api.tvmaze.com/shows/${id}?embed=seasons`),hoy=new Date().toISOString().slice(0,10);
+  r.seasons=(x._embedded?.seasons||[]).filter(s=>s.premiereDate&&s.premiereDate<=hoy).length;
+  r.year=(x.premiered||'').slice(0,4)||r.year;
+  const en=noTags(x.summary).trim();
+  if(en){r.full=(await translate(en)).trim();r.overview=r.full;r.es=true}
+ }
+ r.ficha=true;
+}
+const loadingFicha=new Map();
+const ficha=r=>{
+ if(r.ficha)return Promise.resolve();
+ if(!loadingFicha.has(r))loadingFicha.set(r,loadFicha(r).finally(()=>loadingFicha.delete(r)));
+ return loadingFicha.get(r);
+};
+let fichaRec=null;
+function drawFicha(searching){
+ const r=fichaRec,serie=r.type==='serie';
+ const desc=r.full||(!pending(r)&&r.overview)||'';
+ $('ficha-body').innerHTML=(img(r.poster)?`<img class="f-poster" src="${esc(r.poster)}" alt="">`:'')+
+  `<h3>${titleYear(r)}</h3>`+(serie&&r.original&&plain(r.original)!==plain(r.title)?`<div class="meta">Original: ${esc(r.original)}</div>`:'')+
+  `<div class="meta">${serie?'Serie':'Película'}${r.year?' · Año: '+esc(r.year):''}${serie&&r.seasons?` · ${r.seasons} temporada${r.seasons>1?'s':''}`:''}</div>`+
+  `<div class="f-desc">${esc(desc)}</div>`+
+  (searching?'<div class="vermas">Buscando la ficha completa…</div>':!r.ficha?'<div class="vermas">Conéctate a internet para descargar la ficha completa.</div>':!desc?'<div class="vermas">No hay descripción disponible.</div>':'');
+}
+function openFicha(n){
+ const r=recs[n];if(!r)return;
+ fichaRec=r;$('ficha-add').hidden=!!mine(r);
+ const online=navigator.onLine!==false;
+ drawFicha(!r.ficha&&online);$('m-ficha').classList.add('open');$('m-ficha').querySelector('.box').scrollTop=0;
+ if(!r.ficha&&online)ficha(r).then(()=>keepRecs()).catch(()=>{}).finally(()=>{if(fichaRec===r)drawFicha(false)});
+}
+$('ficha-add').onclick=()=>{
+ const n=recs.indexOf(fichaRec);if(n<0)return;
+ $('m-ficha').classList.remove('open');addRec(n,$('ficha-add')).finally(()=>$('ficha-add').disabled=false);
+};
 async function trRecs(){
  if(trBusy||navigator.onLine===false)return;
  trBusy=true;const now=recs;
- for(const r of now.filter(r=>pending(r)||noTitle(r))){
+ for(const r of now.filter(r=>pending(r)||noTitle(r)||!r.ficha)){
   if(noTitle(r))try{r.original??=r.title;r.title=await esTitle(r.original,r.year)||r.original;r.tt2=true}catch{}
-  if(pending(r))try{r.overview=await translate(r.overview);r.es=true}catch{break}
+  try{await ficha(r)}catch{}
+  if(pending(r))try{r.overview=await translate(r.overview);r.es=true}catch{}
   if(now!==recs)break;keepRecs();if(tab==='home')render();
  }
  trBusy=false;if(now!==recs)trRecs();
