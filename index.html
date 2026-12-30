@@ -110,6 +110,14 @@ nav button.on{color:#fff}
 .vermas{font-size:.76rem;opacity:.65;margin-top:6px}
 .f-poster{display:block;width:150px;max-width:45%;margin:0 auto 12px;border-radius:16px}
 .f-desc{line-height:1.55;margin-top:12px;white-space:pre-line}
+.rate-foot{position:sticky;bottom:-28px;z-index:3;margin:12px -18px -28px;padding:12px 18px 18px;background:#160d22f7;border-top:1px solid var(--line)}
+#m-ask{z-index:60;align-items:center;padding:0 22px}
+#m-ask .box{border-radius:24px;text-align:center}
+.ep.visto .head span:first-child{color:var(--c)}
+.ep.aqui{outline:2px solid var(--gold);outline-offset:4px;border-radius:12px}
+.num[data-peek]{outline:2px dashed var(--gold);outline-offset:2px}
+.peek{margin-top:8px;font-size:.86rem;line-height:1.4}
+.peek .mini{display:block;margin-top:6px}
 </style>
 </head>
 <body>
@@ -166,7 +174,7 @@ nav button.on{color:#fff}
 <div class="sub" id="r-info" style="margin:8px 0"></div>
 <div id="eps"></div>
 <div class="sub">Las notas se guardan solas.</div>
-<div class="two" style="margin-top:12px"><button class="btn" id="r-reload">🔄 Actualizar capítulos</button><button class="btn primary" data-close>Listo</button></div>
+<div class="two rate-foot"><button class="btn" id="r-reload">🔄 Actualizar capítulos</button><button class="btn primary" data-close>Listo</button></div>
 </div></div>
 
 <div class="modal" id="m-info"><div class="box">
@@ -177,6 +185,11 @@ nav button.on{color:#fff}
 <div class="modal" id="m-ficha"><div class="box">
 <div id="ficha-body"></div>
 <div class="two" style="margin-top:16px"><button class="btn" data-close>Cerrar</button><button class="btn primary" id="ficha-add">＋ Por ver</button></div>
+</div></div>
+
+<div class="modal" id="m-ask"><div class="box">
+<h3>¿Quieres guardar los cambios?</h3>
+<div class="two" style="margin-top:14px"><button class="btn" id="ask-no">No</button><button class="btn primary" id="ask-yes">Sí</button></div>
 </div></div>
 
 <div class="modal" id="m-tools"><div class="box">
@@ -211,6 +224,8 @@ function allSeasons(i){
 }
 const serieScore=i=>i.seriesScore??avg(Object.values(allSeasons(i)));
 
+// Capítulo que estás mirando en cada serie (no lo marca como visto)
+const peek={}, undo={};
 function card(i,rank){
  const b=(a,t,c='')=>`<button class="mini ${c}" data-a="${a}">${t}</button>`;
  let tags=`<span class="tag">${i.type==='movie'?'Película':{anime:'Anime',anim:'Animada',live:'Acción real'}[i.subtype]||'Serie'}</span>`;
@@ -225,9 +240,10 @@ function card(i,rank){
   else if(i.status==='done'){info='<div class="now">✅ Terminada</div>';act=b('start','↺ Volver a ver')}
   else{
    const name=epName(i,s,c);
-   info=`<div class="now">Temporada ${s}${paren(seasonYear(i,s))} · ${c?`Capítulo <b>${c}</b>${t?' de '+t:''}`:'Toca el capítulo que viste'}</div>${c&&name?`<div class="meta">${esc(name)}</div>`:''}${long(i)?`<div class="meta">${c?`Vas por el ${before(i,s)+c} de ${allEps(i)} en total`:`${allEps(i)} capítulos en total`}</div>`:''}`;
-   const total=t||c+1;
-   strip=`<div class="strip">${Array.from({length:total},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e);const v=i.epRatings?.[`T${s}_${e}`];return `<span class="cell"><button class="num ${e<c?'seen':e===c?'last':ok?'':'lock'}" data-a="ep" data-e="${e}" aria-label="Capítulo ${e}${ok?'':' sin estrenar'}">${ok?e:'🔒'+e}</button><small>${v!=null?'★'+v:''}</small></span>`}).join('')}</div>`;
+   info=`<div class="now">Temporada ${s}${paren(seasonYear(i,s))} · ${c?`Capítulo <b>${c}</b>${t?' de '+t:''}`:'Toca un capítulo para ver su título'}</div>${c&&name?`<div class="meta">${esc(name)}</div>`:''}${long(i)?`<div class="meta">${c?`Vas por el ${before(i,s)+c} de ${allEps(i)} en total`:`${allEps(i)} capítulos en total`}</div>`:''}`;
+   const total=t||c+1,p=peek[i.id]?.s===s?peek[i.id].e:0;
+   if(p){const pn=epName(i,s,p);info+=`<div class="peek">👁 Capítulo ${p}${pn?': '+esc(pn):''}<button class="mini primary" data-a="ratecap" data-e="${p}">⭐ Calificar cap. ${p}</button></div>`}
+   strip=`<div class="strip">${Array.from({length:total},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e);const v=i.epRatings?.[`T${s}_${e}`];return `<span class="cell"><button class="num ${e<c?'seen':e===c?'last':ok?'':'lock'}" data-a="ep" data-e="${e}" ${e===p?'data-peek':''} aria-label="Capítulo ${e}${ok?'':' sin estrenar'}">${ok?e:'🔒'+e}</button><small>${v!=null?'★'+v:''}</small></span>`}).join('')}</div>`;
    if(t&&c>=t&&i.seasons?.[s+1])act=aired(i,s+1,1)?b('season',`Temporada ${s+1} ➡`,'primary'):`<span class="meta">🔒 Temporada ${s+1}: ${when(i,s+1,1)}</span>`;
    else if(c<t&&!aired(i,s,c+1))info+=`<div class="meta">🔒 El ${c+1} ${when(i,s,c+1)}</div>`;
   }
@@ -344,17 +360,14 @@ $('list').onclick=e=>{
  const i=get(btn.closest('.card').dataset.id),a=btn.dataset.a;
  if(a==='info')return openInfo(i);
  if(a==='ep'){
-  if(!mark_ep(i,i.season||1,+btn.dataset.e))return;
-  burst(e);
-  const strips=()=>[...document.querySelectorAll('#list .card')].map(c=>[c.dataset.id,c.querySelector('.strip')?.scrollLeft]);
-  const before_=strips();save();render();
-  // Al subir la tarjeta, la fila de capítulos se queda donde estaba
-  for(const [id,x] of before_){const el=document.querySelector(`#list .card[data-id="${CSS.escape(id)}"] .strip`);if(el&&x!=null)el.scrollLeft=x}
-  if(tab==='watching')document.querySelector(`#list .card[data-id="${CSS.escape(i.id)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});
-  return;
+  const s=i.season||1,n=+btn.dataset.e;
+  if(!aired(i,s,n))return toast(`El capítulo ${n} ${when(i,s,n)} 🔒`);
+  if(peek[i.id]?.s===s&&peek[i.id].e===n)delete peek[i.id];else peek[i.id]={s,e:n};
+  return renderKeep();
  }
+ if(a==='ratecap')return openRate(i,i.season||1,+btn.dataset.e);
  if(a==='edit')return openAdd(i);
- if(a==='rate')return openRate(i,+e.target.closest('.card').dataset.s);
+ if(a==='rate'){const s=+e.target.closest('.card').dataset.s;return openRate(i,s,peek[i.id]?.s===s?peek[i.id].e:0)}
  if(a==='del'){if(!confirm(`¿Borrar "${i.title}" y sus notas?`))return;items=items.filter(x=>x!==i)}
  if(a==='plus')i.currentEp=(+i.currentEp||0)+1;
  if(a==='minus')i.currentEp=Math.max(0,i.currentEp-1);
@@ -381,7 +394,10 @@ function openAdd(i){
  $('f-season').innerHTML=options(i,+v.season);
  for(const k in v)$('f-'+k).value=v[k]??'';
  drawMovie();$('m-add').classList.add('open');
+ formAtOpen=formState();
 }
+let formAtOpen='';
+const formState=()=>JSON.stringify([kind,!!found,...['title','status','sub','code','season','ep','total','score','seen'].map(k=>$('f-'+k).value)]);
 function drawMovie(){const v=nota($('f-score').value);$('f-stars').innerHTML=`<div class="head"><span>Desliza sobre las estrellas</span><b>${fmt(v)}</b></div>`+slider(v,'movie','Mi nota')}
 sliders($('f-stars'),()=>nota($('f-score').value),(k,v)=>{$('f-score').value=v??''});
 $('add').onclick=()=>openAdd();
@@ -559,9 +575,28 @@ $('save').onclick=()=>{
 };
 
 let view=1;
-function openRate(i,s){
+// Vuelve a dibujar la lista sin mover las filas de capítulos
+function renderKeep(){
+ const xs=[...document.querySelectorAll('#list .card')].map(c=>[c.dataset.id,c.querySelector('.strip')?.scrollLeft]),y=scrollY;
+ render();
+ for(const[id,x]of xs){const el=document.querySelector(`#list .card[data-id="${CSS.escape(id)}"] .strip`);if(el&&x!=null)el.scrollLeft=x}
+ scrollTo(0,y);
+}
+let goEp=0;
+function focusEp(){
+ const el=$('eps').querySelector(`[data-ep="${goEp}"]`);if(!el)return;
+ el.classList.add('aqui');
+ const box=$('m-rate').querySelector('.box');
+ box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-70;
+}
+function openRate(i,s,cap){
  rateId=i.id;view=s||i.season||1;
+ const seen=seenIn(i,view);
+ // El que tocaste; si no, el siguiente al último que viste
+ goEp=cap||(aired(i,view,seen+1)&&seen<(count(i,view)||1e9)?seen+1:seen);
+ $('m-rate').querySelector('.box').scrollTop=0;
  drawRate();$('m-rate').classList.add('open');
+ focusEp();
  // Lo guardado antes puede no tener la lista, o traer las temporadas por año
  if(!i.seasons||!i.air||Object.keys(i.seasons).some(k=>k>1900))reload(i);
 }
@@ -577,7 +612,7 @@ async function reload(i){
   Object.assign(i,data,{tvmazeId:id});
   if(!i.seasons[i.season]){i.season=1;i.currentEp=Math.min(i.currentEp||0,count(i,1))}
   i.totalEp=count(i,i.season);
-  if(rateId===i.id){view=i.season;drawRate()}
+  if(rateId===i.id){drawRate();focusEp()}
   save();render();
  }catch{if(rateId===i.id)$('r-info').textContent='No pude traer los episodios. Revisa tu internet e intenta otra vez.'}
 }
@@ -622,8 +657,8 @@ function drawRate(){
  drawAvg(i);
  drawSeason();
  $('r-pick').innerHTML=options(i,s);
- $('r-info').textContent=`Has visto ${seen} de ${n}. Toca ✓ en el último que viste.${long(i)?` La serie tiene ${allEps(i)} capítulos en total.`:''}`;
- $('eps').innerHTML=Array.from({length:n},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e),v=i.epRatings?.[`T${s}_${e}`];return `<div class="ep rate ${ok?'':'locked'}"><div class="head"><button class="tick ${e<=seen?'on':''}" data-tick="${e}" ${ok?'':'disabled'} aria-label="Visto hasta el ${e}">${ok?'✓':'🔒'}</button><span>${e}. ${esc(names[e]||'Capítulo')}${long(i)&&before(i,s)?' <span class="sub">(n.º '+(before(i,s)+e)+')</span>':''}${ok?'':'<br><span class="sub">'+when(i,s,e)+'</span>'}</span><b>${fmt(v)}</b></div>${slider(v,'e'+e,'Capítulo '+e,!ok)}</div>`}).join('');
+ $('r-info').textContent=`Has visto ${seen} de ${n}. Ponle nota a un capítulo para marcarlo como visto.${long(i)?` La serie tiene ${allEps(i)} capítulos en total.`:''}`;
+ $('eps').innerHTML=Array.from({length:n},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e),v=i.epRatings?.[`T${s}_${e}`];return `<div class="ep rate ${ok?'':'locked'} ${e<=seen?'visto':''}" data-ep="${e}"><div class="head"><span>${ok?'':'🔒 '}${e}. ${esc(names[e]||'Capítulo')}${long(i)&&before(i,s)?' <span class="sub">(n.º '+(before(i,s)+e)+')</span>':''}${ok?'':'<br><span class="sub">'+when(i,s,e)+'</span>'}</span><b>${fmt(v)}</b></div>${slider(v,'e'+e,'Capítulo '+e,!ok)}</div>`}).join('');
 }
 function drawAvg(i){
  const a=avg(Object.values(allSeasons(i)));
@@ -633,9 +668,27 @@ function drawAvg(i){
 function redraw(){const box=document.querySelector('#m-rate .box'),top=box.scrollTop;drawRate();box.scrollTop=top}
 $('r-pick').onchange=()=>{view=+$('r-pick').value;drawRate()};
 const slot=k=>{const i=get(rateId);i.epRatings??={};i.seasonScores??={};return k==='serie'?[i,'seriesScore']:k[0]==='s'?[i.seasonScores,k.slice(1)]:[i.epRatings,`T${view}_${k.slice(1)}`]};
+// Calificar un capítulo lo marca como visto y sube la serie; borrar esa nota lo desmarca
+function seenByRating(i,s,n,v){
+ const key=i.id+':'+s+':'+n,seen=seenIn(i,s);
+ if(v==null){
+  if(undo[key]!=null&&seen===n&&i.status==='watching'&&s===(i.season||1))goSeason(i,s,undo[key]);
+  else if(seen===n&&i.status==='watching'&&s===(i.season||1))goSeason(i,s,n-1);
+  delete undo[key];return;
+ }
+ i.last=Date.now();delete peek[i.id];
+ if(n<=seen||i.status==='done')return;
+ undo[key]=seen;
+ if(s<(i.season||1)){(i.prog??={})[s]=n;return}
+ mark_ep(i,s,n);
+ const r=$('m-rate').querySelector(`[data-k="e${n}"]`)?.getBoundingClientRect();
+ if(r)burst({clientX:r.x+r.width/2,clientY:r.y+r.height/2});
+}
 sliders($('m-rate'),k=>{if(k[0]==='s'&&k!=='serie')return seasonScore(get(rateId),k.slice(1));const [o,key]=slot(k);return o[key]??null},(k,v)=>{
  const [o,key]=slot(k);if(v!=null)o[key]=v;else if(k==='serie')o[key]=null;else delete o[key];
+ if(k[0]==='e')seenByRating(get(rateId),view,+k.slice(1),v);
  save();render();drawAvg(get(rateId));
+ if(k[0]==='e'){redraw();return}
  // Al calificar un capítulo (o borrar tu nota) la temporada se recalcula al momento
  if(k!=='serie')drawSeason();
 });
@@ -645,15 +698,18 @@ $('r-seasons').addEventListener('change',e=>{
  if(e.target.value)i.dates[s][f]=e.target.value;else delete i.dates[s][f];
  save();render();$('r-dates').textContent=seriesDates(i);
 });
-$('eps').onclick=e=>{
- const b=e.target.closest('[data-tick]');if(!b)return;
- burst(e);
- if(!mark_ep(get(rateId),view,+b.dataset.tick))return;
- save();render();redraw();
-};
 $('r-reload').onclick=()=>reload(get(rateId));
 
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
+let downOn=null;
+document.addEventListener('pointerdown',e=>{downOn=e.target});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{
+ if(e.target!==m||downOn!==m)return;
+ if(m.id==='m-add'&&formState()!==formAtOpen)return $('m-ask').classList.add('open');
+ m.classList.remove('open');
+}));
+$('ask-yes').onclick=()=>{$('m-ask').classList.remove('open');$('save').click()};
+$('ask-no').onclick=()=>{$('m-ask').classList.remove('open');$('m-add').classList.remove('open')};
 $('tools').onclick=()=>{$('m-tools').classList.add('open')};
 $('t-ok').onclick=()=>{$('m-tools').classList.remove('open')};
 // ---- Ficha y resumen ----
