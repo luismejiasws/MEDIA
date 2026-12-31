@@ -263,9 +263,10 @@ function watchedSeasons(i){
  const keys=new Set([...Object.keys(i.seasons||{}),...Object.keys(i.dates||{}),...Object.keys(i.seasonScores||{})].map(Number));
  return [...keys].sort((a,b)=>a-b).filter(s=>i.dates?.[s]?.fin||i.seasonScores?.[s]!=null||(count(i,s)>0&&Array.from({length:count(i,s)},(_,e)=>i.epRatings?.[`T${s}_${e+1}`]).every(v=>v!=null)));
 }
+const added=i=>+String(i.id).slice(1)||0;
 const watched=list=>list.flatMap(i=>{if(i.type==='movie')return i.status==='done'?[{i,date:i.seen||''}]:[];const l=watchedSeasons(i);return l.length?l.map(s=>({i,s,date:i.dates?.[s]?.fin||''})):i.status==='done'?[{i,date:''}]:[]})
  // Lo último que viste arriba; lo que no tiene fecha, al final
- .sort((a,b)=>b.date.localeCompare(a.date)||a.i.title.localeCompare(b.i.title)||(a.s||0)-(b.s||0));
+ .sort((a,b)=>b.date.localeCompare(a.date)||added(b.i)-added(a.i)||(b.s||0)-(a.s||0));
 // En Series: una tarjeta por serie, con las temporadas que ya terminaste
 function seriesCard(i){
  const l=watchedSeasons(i),n=serieScore(i);
@@ -300,15 +301,16 @@ function render(){
  $('q').hidden=tab==='home';
  $('rec').style.display=tab==='home'?'':'none';
  if(tab==='home')return renderRecs();
- const nf=i=>i.type==='movie'?(i.status==='done'?i.score??0:-1):serieScore(i)??-1;
- if(tab==='movies'||tab==='series')list.sort((a,b)=>nf(b)-nf(a));
+ const lastFin=i=>Object.values(i.dates||{}).map(d=>d.fin||'').sort().at(-1)||'';
+ if(tab==='series')list.sort((a,b)=>lastFin(b).localeCompare(lastFin(a))||added(b)-added(a));
+ if(tab==='movies')list.sort((a,b)=>(b.seen||'').localeCompare(a.seen||'')||added(b)-added(a));
  if(tab==='watching')list.sort((a,b)=>(b.last||0)-(a.last||0));
  const seen=tab==='done'?watched(list):null;
  if(seen)list=seen;
  if(!list.length){$('list').innerHTML='<div class="empty"><b>🎬</b>Todavía no hay nada aquí.<br>Toca <strong>＋ Agregar</strong> para empezar.</div>';return}
  if(seen)return paint(seen.map(({i,s})=>s?[i.id+'#'+s,seasonCard(i,s)]:[i.id,card(i,0)]));
  if(tab==='series')return paint(list.map(i=>[i.id,seriesCard(i)]));
- paint(list.map((i,n)=>[i.id,card(i,tab==='movies'&&!q&&i.status==='done'&&i.score!=null?n+1:0)]));
+ paint(list.map(i=>[i.id,card(i,0)]));
 }
 // Las tarjetas que no cambiaron se quedan como están: así nada titila
 function paint(cards){
@@ -526,21 +528,14 @@ async function dataFilms(q){
  return ids.map(id=>d.entities?.[id]).filter(Boolean).map(e=>({src:'wd',title:pick(e.labels),desc:pick(e.descriptions),time:e.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time||''}))
   .filter(x=>x.title&&isFilm(x.title,x.desc)).map(x=>({src:'wd',title:x.title,year:x.time.slice(1,5)||yearOf(x.desc),poster:'',full:x.desc,about:x.desc}));
 }
-// Clave gratuita de TMDB para el buscador de películas (va escrita aquí; no se le pide a nadie en la app)
-const TMDB_KEY='';
-async function tmFilms(q){
- if(!TMDB_KEY)return [];
- const d=await json('https://api.themoviedb.org/3/search/movie?'+new URLSearchParams({api_key:TMDB_KEY,language:'es-MX',query:q}));
- return d.results.map(m=>({src:'tm',tmdbId:m.id,title:m.title,year:(m.release_date||'').slice(0,4),poster:m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:'',full:m.overview||'',about:m.overview||''}));
-}
 function match(q,title){
  const a=plain(q).trim(),t=plain(title);
  if(t===a)return 3;if(t.includes(a))return 2;
  return a.split(/\s+/).every(w=>t.includes(w))?1:0;
 }
 async function movieSearch(q){
- const got=await Promise.allSettled([tmFilms(q),filmSearch(q+' película',true),filmSearch(q+' documental',true),enFilms(q),dataFilms(q)]);
- if(got.slice(TMDB_KEY?0:1).every(x=>x.status==='rejected'))throw new Error('sin conexión');
+ const got=await Promise.allSettled([filmSearch(q+' película',true),filmSearch(q+' documental',true),enFilms(q),dataFilms(q)]);
+ if(got.every(x=>x.status==='rejected'))throw new Error('sin conexión');
  const out=[];
  for(const r of got.flatMap(x=>x.value||[])){
   r.src=r.src||'es';
@@ -568,7 +563,7 @@ async function choose(r){
  found={...r,summary:'',from:''};delete found.sub;delete found.english;
  const extra=found;
  const own=kind==='movie'&&r.src;
- (own?Promise.resolve(r.src!=='en'&&r.full?{summary:r.full.slice(0,900),from:r.src==='wd'?'Wikidata':r.src==='tm'?'TMDB':'Wikipedia'}:null):synopsis(kind,r.title,r.tmdbId)).then(async x=>{const eng=own?r.src==='en'&&r.full.slice(0,900):r.english,who=own?'Wikipedia':'TVMaze';if(!x&&eng)x=await translate(eng).then(t=>({summary:t,from:who+' (traducido)'})).catch(()=>({summary:eng,from:who+' (en inglés)'}));Object.assign(extra,x||{});if(found===extra){const el=$('syn-new');if(el)el.textContent=english(extra)?'':extra.summary||'';}
+ (own?Promise.resolve(r.src!=='en'&&r.full?{summary:r.full.slice(0,900),from:r.src==='wd'?'Wikidata':'Wikipedia'}:null):synopsis(kind,r.title,r.tmdbId)).then(async x=>{const eng=own?r.src==='en'&&r.full.slice(0,900):r.english,who=own?'Wikipedia':'TVMaze';if(!x&&eng)x=await translate(eng).then(t=>({summary:t,from:who+' (traducido)'})).catch(()=>({summary:eng,from:who+' (en inglés)'}));Object.assign(extra,x||{});if(found===extra){const el=$('syn-new');if(el)el.textContent=english(extra)?'':extra.summary||'';}
   const saved=items.find(i=>i.tvmazeId&&i.tvmazeId===extra.tvmazeId&&!i.summary);if(saved&&extra.summary){Object.assign(saved,{summary:extra.summary,from:extra.from});save();render()}});$('f-title').value=r.title;
  const box=t=>$('results').innerHTML=`<div class="result">${poster(r.poster,kind)}<span>✅ ${esc(r.title)}<br><span class="sub">${[r.year,r.network,STATE[r.status2]].filter(Boolean).map(esc).join(' · ')}<br>${t}</span></span></div><div class="meta syn" id="syn-new">${esc(english(extra)?'':extra.summary||'Buscando resumen...')}</div>`;
  box('');
